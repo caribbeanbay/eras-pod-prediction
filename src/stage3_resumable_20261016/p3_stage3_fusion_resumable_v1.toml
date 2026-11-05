@@ -1,0 +1,146 @@
+# 재개 지원 실행: 텍스트 AP 5 epoch 연속 미개선 시 종료. GRU 기준은 기존 20 유지.
+# BF16/청크32는 속도 설정으로 FP32와 마지막 자릿수까지 같은 결과를 보장하지 않습니다.
+# 환자 배치4×누적4=16 유지. activation checkpointing 유지. 캐시는 CPU 메모리만 사용.
+# 정형 GRU / 텍스트 Transformer / 예측 결합 / 표현 게이트 결합.
+# 기존 Train 환자별 fold 배정과 입력 adapter를 그대로 사용한다.
+[comparison]
+outcome_version = "eras_canonical_outcome_v3_1_derived_readmission"
+development_start = "2016-01-01"
+development_end = "2023-12-31"
+fold_source = "existing_patient_grouped_inner_folds"
+n_splits = 5
+comparisons = ["structured_gru", "nursing_transformer", "late_logistic", "gated_fusion"]
+primary_population = "same_structured_ready_development_episodes_at_same_cutoff"
+missing_text_policy = "keep_episode_empty_branch_with_branch_availability"
+secondary_population = "same_episodes_with_nursing_at_cutoff"
+selection_scope = "development_inner_folds_only"
+preprocessing_fit_scope = "inner_training_only"
+time_rule = "recorded_at_strictly_before_end_of_pod"
+landmark_source = "locked_stage2_end_of_pod_daily_policy"
+text_snapshot_rule = "recorded_rows_no_version_history_available"
+model_selection_metric = "pooled_inner_oof_average_precision_failure"
+validation_2024_2025_for_selection = false
+test_2026_for_selection = false
+generate_new_folds = false
+
+[source]
+nursing_note_schema = "normalized_nursing_note_v1"
+database = "data/raw/registry_2607_original.db"
+strict_stage1_config_path = "configs/p3_stage1_logistic_strict_v3_1.toml"
+admission_date_column = "입원일"
+discharge_date_column = "퇴원일"
+
+[input_policy]
+name = "nursing_note_recorded_at_v1"
+source_table = "nursing_note"
+timestamp_column = "note_datetime"
+source_timezone = "Asia/Seoul"
+episode_linkage = "patient_surgery_key_and_index_admission_discharge_dates"
+admission_window_precision = "calendar_date_inclusive"
+admission_after_surgery_policy = "keep_episode_use_recorded_admission_window"
+version_history_verified = false
+
+[text_policy]
+snapshot = "same_pod_only"
+preoperative_notes = "not_used_in_pod0_6_tokens"
+long_text = "all_nonoverlapping_chunks_no_token_or_chunk_cap"
+chunk_pooling = "learned_attention_with_chunk_positions"
+prediction_grid = "each_calendar_pod_in_group_window"
+temporal_attention = "causal_past_and_current_pod_only"
+loss = "episode_mean_over_group_valid_calendar_pods"
+
+[experiment]
+partition = "existing_five_folds_rotating_3_train_1_selection_fusion_1_evaluation"
+calibration_offset = 1
+preprocessing_fit = "three_base_training_folds_only"
+base_epoch_selection = "calibration_group_cutoff_failure_average_precision"
+fusion_fit = "calibration_fold_only_frozen_base_models_fixed_optimizer_budgets"
+evaluation = "untouched_outer_fold"
+common_pod_mask = "existing_structured_event_available_by_pod"
+
+[encoder]
+model_name = "klue/bert-base"
+revision = "77c8b3d707df785034b4e50f2da5d37be5f0f546"
+max_length = 512
+# 512는 청크 길이. 전체 일지 토큰/청크 개수에는 상한을 두지 않는다.
+cache_episodes = 8192
+
+[structured_model]
+static_features = 33
+dynamic_features = 13
+static_hidden_1 = 64
+static_hidden_2 = 32
+gru_hidden = 64
+gru_layers = 2
+fusion_hidden = 64
+dropout = 0.3
+text_projection = 64
+freeze_embeddings = true
+freeze_lower_layers = 8
+encoder_batch_size = 16
+
+[text_model]
+static_features = 33
+dynamic_features = 13
+# 기존 config API 호환 필드. 텍스트 모델에는 GRU/정형 모듈이 생성 후 제거된다.
+gru_hidden = 64
+gru_layers = 2
+d_model = 128
+nhead = 4
+transformer_layers = 2
+dim_feedforward = 256
+dropout = 0.3
+freeze_embeddings = true
+freeze_lower_layers = 8
+encoder_batch_size = 32
+bert_checkpointing = true
+
+[structured_training]
+max_epochs = 100
+early_stopping_patience = 20
+scheduler_patience = 8
+scheduler_factor = 0.5
+seed = 42
+batch_size = 16
+bert_learning_rate = 0.00002
+learning_rate = 0.001
+weight_decay = 0.0001
+gradient_clip_norm = 1.0
+require_cuda = true
+expected_device_contains = "RTX 5090"
+selection_metric = "failure_average_precision"
+
+[text_training]
+max_epochs = 100
+early_stopping_patience = 5
+scheduler_patience = 8
+scheduler_factor = 0.5
+seed = 42
+batch_size = 4
+bert_learning_rate = 0.00002
+learning_rate = 0.001
+weight_decay = 0.0001
+gradient_clip_norm = 1.0
+require_cuda = true
+expected_device_contains = "RTX 5090"
+selection_metric = "failure_average_precision"
+
+[fusion_training]
+# late는 LBFGS 최대 100회, gate는 Adam 50 epoch. outer 성능으로 조기 종료하지 않는다.
+late_max_iter = 100
+epochs = 50
+batch_size = 64
+learning_rate = 0.001
+weight_decay = 0.0001
+hidden_dim = 32
+dropout = 0.3
+seed = 42
+gradient_clip_norm = 1.0
+
+[runtime]
+accumulation_steps = 4
+precision = "bfloat16"
+
+[reporting]
+paired_bootstrap_replicates = 1000
+seed = 42

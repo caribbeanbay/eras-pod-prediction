@@ -1,0 +1,29 @@
+[canonical]
+artifact_path = "data/processed/.p2_v3_reconciliation/p2_canonical_episodes_v3_1_derived_readmission_2512.pkl"
+manifest_path = "data/processed/.p2_v3_reconciliation/p2_canonical_episodes_v3_1_derived_readmission_2512.manifest.json"
+outcome_version = "eras_canonical_outcome_v3_1_derived_readmission"
+expected_episode_count = 6857
+expected_patient_count = 6802
+
+[split]
+policy_version = "p2_nested_temporal_sgkf_v1"
+policy_confirmed = true
+hospital_timezone = "Asia/Seoul"
+outer_strategy = "patient_pure_temporal_holdout"
+training_start = "2016-01-01"
+training_end = "2023-12-31"
+validation_start = "2024-01-01"
+validation_end = "2025-12-31"
+forbidden_start = "2026-01-01"
+inner_strategy = "stratified_group_kfold"
+group = "patient"
+n_splits = 5
+seed = 42
+hyperparameter_selection_scope = "inner_folds_only"
+preprocessing_fit_scope = "inner_training_only"
+calibration_selection_scope = "inner_folds_only"
+outer_validation_used_for_model_selection = false
+
+[output]
+fold_artifact_path = "data/processed/.p2_v3_reconciliation/p2_nested_development_folds_v3_1_derived_readmission_2512.pkl"
+manifest_path = "data/processed/.p2_v3_reconciliation/p2_nested_development_folds_v3_1_derived_readmission_2512.manifest.json"

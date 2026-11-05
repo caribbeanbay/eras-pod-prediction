@@ -1,0 +1,104 @@
+[privacy]
+min_cell_count = 10
+
+[integrity]
+static_text = "be48309fb38ace55174e95e9b16068101728f5c4e6f1db3a2ddd2664e6932ab3"
+
+[cohort]
+role = "development"
+component_source_role = "stage12"
+component_source_confirmed = true
+patient_col = "환자번호"
+surgery_date_col = "수술일"
+expected_source_candidate_row_count = 7491
+pre_filter_exploratory_technical_quarantine_count = 642
+episode_definition = "patient_plus_normalized_surgery_date"
+same_day_duplicate_policy = "hard_fail"
+model_observation_unit = "episode"
+split_unit = "patient"
+
+[cohort.audit_expectations]
+source_candidate_rows = 7491
+unique_patients = 7265
+eligible_episodes = 6857
+eligible_patients = 6802
+DG_PPG_episodes = 5213
+TG_PG_episodes = 1644
+excluded_episodes = 634
+eligible_repeated_surgery_patients = 55
+same_day_duplicate_rows = 0
+
+[[artifacts]]
+role = "cohort_labels"
+path = "data/processed/2512/stage2_labeled_2512.csv"
+label_col = "ERAS_success"
+
+[[artifacts]]
+role = "stage12"
+path = "data/processed/stage3_gru_features_2512.csv"
+label_col = "ERAS_success"
+
+[[artifacts]]
+role = "static_text"
+path = "data/processed/2512/stage3_raw_2512.pkl"
+label_col = "ERAS_success"
+
+[version3]
+hospital_timezone = "Asia/Seoul"
+data_as_of = "2026-02-12"
+data_as_of_confirmed = true
+
+[version3.complication]
+column = "D_가장 높은 C-D Grade"
+early_cx_column = "D_Early Cx 발생 유무"
+semantics_confirmed = true
+missing_grade_means_no_complication = false
+missing_grade_semantics_confirmed = false
+missing_grade_policy = "unresolved"
+missing_grade_policy_confirmed = true
+presence_assisted_bridge_enabled = true
+presence_assisted_bridge_confirmed = true
+grade_below_ii_values = ["1"]
+grade_ii_or_higher_values = ["2", "3", "4", "5", "6", "7"]
+mapping_confirmed = true
+
+[version3.surgery]
+column = "B_Type of operations(1)"
+encoding = "raw_integer_code"
+dg_ppg_values = ["1", "4"]
+tg_pg_values = ["2", "3"]
+excluded_values = ["5", "6", "7", "8", "9", "99"]
+mapping_confirmed = true
+
+[version3.discharge]
+column = "퇴원일"
+semantics_confirmed = true
+
+[version3.readmission]
+mode = "derived_billing_30d"
+semantics_confirmed = true
+anchor = "index_discharge"
+anchor_confirmed = true
+window_days = 30
+window_confirmed = true
+capture_scope = "institutional_inpatient_billing_records"
+capture_scope_confirmed = true
+capture_complete_within_scope = true
+capture_completeness_confirmed = true
+external_hospital_capture = false
+external_hospital_noncapture_confirmed = true
+
+# Stage 12의 승인된 파생 변수만 사용하며 D 컬럼으로 fallback하지 않습니다.
+indicator_column = "readmit_30d"
+readmission_date_column = "readmit_date"
+derived_source_fields_confirmed = true
+legacy_fallback_forbidden = true
+
+# 노트북 output은 계약에 포함하지 않습니다. 아래 해시는 33개 source 셀 문자열의
+# compact JSON(UTF-8, ensure_ascii=false)에 대한 SHA-256입니다.
+derived_source_role = "stage12"
+producer_path = "notebooks/DB/04_extract_stage12_vars_2512.ipynb"
+producer_source_only_sha256 = "3f545c3cdc6ff8b31a86b082a227849cf51b65286b555db9a34e37cc0d164ca0"
+producer_source_cell_count = 33
+producer_logic_version = "billing_inpatient_episode_start_day_1_30_v1"
+producer_lineage_confirmed = true

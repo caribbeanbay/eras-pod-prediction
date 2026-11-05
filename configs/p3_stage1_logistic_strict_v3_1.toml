@@ -1,0 +1,102 @@
+[experiment]
+version = "stage1_preop_logistic_strict_v3_1_v2"
+mode = "inner_5fold_model_selection"
+outcome_version = "eras_canonical_outcome_v3_1_derived_readmission"
+positive_class = "failure"
+prediction_time = "preoperative_before_index_surgery"
+prediction_time_anchor = "index_surgery_start_exclusive"
+analysis_population = "pooled_primary"
+surgery_group_role = "subgroup_evaluation_only"
+actual_surgery_group_model_input = false
+outer_temporal_validation_used = false
+
+[source]
+stage12_path = "data/processed/stage3_gru_features_2512.csv"
+semantic_manifest_path = "data/processed/.p1_schema_manifest/p1_schema_manifest_2512.json"
+canonical_artifact_path = "data/processed/.p2_v3_reconciliation/p2_canonical_episodes_v3_1_derived_readmission_2512.pkl"
+canonical_manifest_path = "data/processed/.p2_v3_reconciliation/p2_canonical_episodes_v3_1_derived_readmission_2512.manifest.json"
+fold_artifact_path = "data/processed/.p2_v3_reconciliation/p2_nested_development_folds_v3_1_derived_readmission_2512.pkl"
+fold_manifest_path = "data/processed/.p2_v3_reconciliation/p2_nested_development_folds_v3_1_derived_readmission_2512.manifest.json"
+nested_fold_config_path = "configs/p2_nested_development_validation_v3_1_derived_readmission.toml"
+patient_column = "환자번호"
+surgery_date_column = "수술일"
+
+[features]
+policy_version = "stage1_preoperative_strict_19_v2"
+policy_confirmed = true
+manifest_sha256 = "7bcf0a946eef29e84e1b497153b01005b379bfbc8dd2aff23fb1fd9eeb04c139"
+prediction_time = "preoperative_before_index_surgery"
+prediction_time_anchor = "index_surgery_start_exclusive"
+continuous = [
+  "나이",
+  "BMI",
+  "D_pre op WBC",
+  "D_pre op Hb",
+  "D_pre op HS CRP",
+  "D_pre op Albumin",
+  "E_Creatinine_PODpre-op",
+  "E_AST_PODpre-op",
+  "E_ALT_PODpre-op",
+  "E_Total_bilirubin_PODpre-op",
+  "E_BT_max_PODpre-op",
+]
+binary = [
+  "A_술전EMR,ESD",
+  "A_History of Malignancy of other organs",
+  "A_History of abdominal operations",
+  "A_History of gastric operations",
+  "A_Family history of gastric cancer",
+  "A_Preop.Chemotherapy",
+]
+ordinal = [
+  "A_Precop.CT M stage",
+  "A_Preop.EUS N stage",
+]
+crp_half_limit_map = { "<0.01" = 0.005, "<0.30" = 0.15 }
+crp_left_censor_policy = "half_reported_detection_limit"
+crp_left_censor_pattern = '^<\s*(?P<limit>(?:\d+(?:\.\d+)?|\.\d+))$'
+bt_valid_range = [34.0, 42.0]
+imputer = "median_numeric_only"
+scaler = "standard_numeric_only"
+eus_n_encoding = "one_hot_levels_0_1_2_3_explicit_missing"
+numeric_missing_indicator = false
+preprocessing_fit_scope = "inner_training_only"
+
+[features.domains]
+"A_술전EMR,ESD" = [0, 1]
+"A_History of Malignancy of other organs" = [0, 1]
+"A_History of abdominal operations" = [0, 1]
+"A_History of gastric operations" = [0, 1]
+"A_Family history of gastric cancer" = [0, 1]
+"A_Preop.Chemotherapy" = [0, 1]
+"A_Precop.CT M stage" = [0, 1]
+"A_Preop.EUS N stage" = [0, 1, 2, 3]
+
+[model]
+type = "logistic_regression"
+solver = "lbfgs"
+penalty = "l2"
+c_values = [0.01, 0.1, 1.0, 10.0]
+# TOML에는 null이 없으므로 "none"을 Python/Scikit-learn의 None으로 매핑합니다.
+class_weights = ["none", "balanced"]
+n_splits = 5
+primary_selection_metric = "rounded_mean_failure_auroc_4dp"
+selection_tie_break = [
+  "rounded_mean_failure_auprc_4dp",
+  "smaller_c",
+  "none_class_weight",
+]
+metric_round_digits = 4
+max_iter = 2000
+seed = 42
+post_selection_calibration = "planned_outer_training_oof_before_temporal"
+calibration_run = false
+
+[privacy]
+min_cell_count = 10
+row_level_output = false
+predictions_saved = false
+model_saved = false
+
+[output]
+report_path = "data/processed/.p2_v3_reconciliation/p3_stage1_logistic_strict_inner5_v3_1_2512.json"

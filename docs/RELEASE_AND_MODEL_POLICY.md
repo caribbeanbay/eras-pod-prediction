@@ -1,36 +1,27 @@
-# 공개 범위와 모델 요청 대응
+# Release scope and model availability
 
-이 문서는 연구자와 합의한 공개 범위를 설명한다. 기관의 별도 코드 승인 규정을 확인했다는 의미가 아니며, 확인되지 않은 기관 승인을 새로운 AQ로 추가하지 않는다.
+The repository distributes analysis source, configuration, documentation, and fully synthetic examples. It was registered as a private repository on November 5, 2026. Public visibility and a license for the project's own code have not been decided.
 
-## 코드 공개
+## Included and excluded materials
 
-기존 소스 중 Stage3 학습, 5-fold 앙상블 평가, 추가 임상 지표, Figure 1–5 및 XAI 코드와 필요한 공통 모듈을 포함한다. README의 범위와 동일하며, 전체 CDW 원자료 구축 파이프라인이나 모든 과거 실험을 포함한다는 뜻은 아니다.
+Included code covers Stage3 training, fixed five-fold ensemble evaluation, clinical metrics, Figures 1–5, XAI, and required shared modules. It does not cover every historical experiment or the complete initial clinical data warehouse extraction and database-construction workflow.
 
-환자 DB, 간호기록, 전처리 입력, 환자별 cohort/fold/label, 저장 예측, 체크포인트, 실제 실행 로그, 노트북 출력, 접속정보는 포함하지 않는다. 예제는 실제 환자에서 가져오거나 변형하지 않고 코드에서 완전히 합성한다. 집계표와 그림도 이 코드 패키지에 복사하지 않는다.
+The package excludes patient databases and nursing notes; Registry and preprocessed inputs; patient-level cohort, fold, and label assignments; trained weights and resume states; individual predictions; actual execution logs; study result tables and figures; notebook outputs; and access credentials. The examples are generated in code and are not transformed or deidentified patient records.
 
-## 학습된 모델을 요청받을 때
+## Requests for trained models
 
-현재 패키지는 Private 저장소에 등록한 공개 준비용 소스 코드 묶음이며 가중치 배포를 약속하지 않는다. 코드 공개를 위해 재학습할 필요는 없다. 모델 요청이 오면 우선 제공 가능한 구조·학습·평가 코드와 합성 예제를 안내하고, 기존 가중치의 외부 제공 여부는 별도로 결정한다.
+Trained weights are not distributed, and this repository does not promise their future availability. Source publication does not require retraining. The available model, training, evaluation, and synthetic-example code can be provided within the repository's access and licensing terms.
 
-비식별 처리 후 재학습은 가능한 후속 방안 중 하나이지, 요청이 왔다는 이유로 반드시 시행해야 하는 작업은 아니다. 환자번호를 제거했거나 자료를 비식별화했다는 사실만으로 학습된 가중치의 공개 안전성을 보장하지 않는다. 실제 입력 텍스트의 민감정보, 체크포인트 구성과 학습자료 관련 정보 노출 가능성은 연구자가 승인된 환경에서 평가해야 한다. Codex는 이를 위해 실제 모델·자료를 열지 않는다.
+Any future decision to distribute a trained model is separate from this source release. A full training checkpoint may contain optimizer/resume state, predictions, configuration, or binding metadata as well as model weights; it should not be treated as a weights-only deployment artifact. Applicable pretrained-model terms are described in [Third-party notices](../THIRD_PARTY_NOTICES.md).
 
-재학습·입력 변경·새 보정·새 epoch 선택을 한다면 기존 논문 모델과 분리된 새 버전으로 관리한다. 원본 모델·예측·논문 수치는 유지하고, 새 버전은 Validation 기준으로 고정한 후 별도 성능 확인을 거친다. 기존 Test 결과로 변경안을 고르거나 기존 모델과 같은 성능이라고 기재하지 않는다.
+Retraining on changed inputs, choosing a new epoch, or applying new calibration creates a separately identified model version. Preserve the original model and reported results. Select and fix any new version using Validation, then evaluate it separately; do not use Test results to select the change or claim equivalence to the original model without evidence.
 
-전체 학습 체크포인트는 가중치만 있는 파일과 다르다. 재개 상태·optimizer·예측·설정·결속 정보 등이 포함될 수 있으므로 요청자에게 그대로 보내지 않는다. 외부 제공이 결정된 경우에도 별도의 배포 형식과 KLUE-BERT의 이용 조건을 검토한다.
+## Access, licensing, and citation
 
-## 현재 접근 방법과 남은 공개 결정
+- **Repository:** [caribbeanbay/eras-pod-prediction](https://github.com/caribbeanbay/eras-pod-prediction). A GitHub account with access permission is currently required.
+- **Reviewer access:** must be arranged by the researcher, through repository permission or a source-only archive. A private URL does not by itself establish access.
+- **Project license:** undecided. No MIT or other license grant is implied by the repository's existence or possible future visibility.
+- **Patient data:** not distributed. Do not describe the data as available on request when no such access arrangement has been established.
+- **Citation:** use actual manuscript details, release tags, and DOI information only after they are available.
 
-- 저장소: [caribbeanbay/eras-pod-prediction](https://github.com/caribbeanbay/eras-pod-prediction). 2026-11-05 Private 등록을 완료했으며, 같은 날 저장소 API와 README에서 등록 및 Private 상태를 확인했다. 저장소 접근 권한이 있는 GitHub 계정으로만 열람·복제할 수 있다.
-- 제공 범위: 위의 분석 소스, 설정 구조, 실행 문서 및 완전 합성 예제이다. 환자자료, 원래 가중치·재개 상태, 개별 예측과 실제 실행 로그는 제공 범위에서 제외한다.
-- 심사 접근: Private 저장소 URL만으로 심사자가 접근할 수 있다고 안내하지 않는다. 심사 접근이 필요한 경우 연구자가 확인된 심사 경로로 코드 전용 ZIP을 제공하거나 필요한 계정에 제한된 저장소 접근을 부여할 수 있다. 실제 제공·초대 전에는 접근이 마련되었다고 원고에 쓰지 않는다.
-- 자체 코드의 공개 라이선스: 아직 선택하지 않았다. 임의로 MIT 등의 권리를 부여하는 문서를 넣지 않았다. 라이선스가 없는 공개 열람과 재사용 허락을 혼동하지 않는다.
-- 원래 학습 환경의 패키지 버전과 실제 CLI override: 연구자가 `tools/print_environment.py` 출력 및 실행 당시 설정으로 확인한다. 현재 환경 출력은 과거 환경의 증명이 아니다.
-- 최초 원자료 추출의 전체 재현은 현재 공개 범위 밖이다. 필요한 비공개 입력 계약과 포함하지 않은 의존성은 연구 실행 안내에 명시한다.
-
-Public 전환과 자체 코드 라이선스는 연구자가 공개 전에 결정한다는 기존 결정을 유지한다. 공개가 실제로 완료되면 원고의 코드 공개 문구에 공개 URL과 release tag를 반영한다. DOI가 발급되지 않았다면 임의로 기재하지 않는다. 환자자료에 대해 제공할 수 없는 접근 절차나 '요청 시 제공'을 약속하지 않는다.
-
-## 근거
-
-- JAMIA 저자 안내: https://academic.oup.com/jamia/pages/General_Instructions (확인일: 2026-11-04).
-- KLUE-BERT 모델 카드: https://huggingface.co/klue/bert-base (확인일: 2026-11-04).
-- NIST, Privacy Attacks in Federated Learning: https://www.nist.gov/blogs/cybersecurity-insights/privacy-attacks-federated-learning (확인일: 2026-11-04). 모델에서 학습자료 관련 정보를 추론하는 위험을 설명하는 일반 기술 근거이며, 본 연구 모델에서 그러한 공격이 확인됐다는 뜻은 아니다.
+The partial original-run environment record appears in [Environment](ENVIRONMENT.md). Private input contracts and source/checkpoint compatibility limits appear in [Research workflow](RESEARCH_WORKFLOW.md). These documents describe the supplied code and its limits without introducing additional study-design or institutional-approval requirements.

@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = {
     ".gitignore", ".gitattributes", "README.md", "RELEASE_NOTES.md",
     "SOURCE_MANIFEST.txt", "requirements.in", "requirements-synthetic.txt",
-    "THIRD_PARTY_NOTICES.md", "LICENSE", "CITATION.cff",
+    "THIRD_PARTY_NOTICES.md", "LICENSE", "CITATION.cff", "run.py",
 }
 CODE_DIRS = {"src", "configs", "tools", "examples", "tests", "docs"}
 SUFFIXES = {".py", ".toml", ".md", ".txt", ".in", ".cff"}

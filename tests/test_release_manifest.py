@@ -19,7 +19,7 @@ class ReleaseManifestTests(unittest.TestCase):
                 validate_name(name)
 
     def test_explicit_approved_source_names(self):
-        for name in ("README.md", "src/model.py", "configs/example.toml", "docs/README.md"):
+        for name in ("README.md", "run.py", "src/model.py", "src/figures/plot.py", "configs/example.toml", "docs/README.md"):
             validate_name(name)
 
     def test_archive_rejects_path_traversal_names_without_touching_output(self):

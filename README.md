@@ -4,7 +4,7 @@
 
 **상태: 코드 구성·정적·합성 검사 완료 / Private 저장소 등록 완료 (2026-11-05) / Public 공개 미수행 / 실제 자료 실행 미수행.**
 
-저장소: [caribbeanbay/eras-pod-prediction](https://github.com/caribbeanbay/eras-pod-prediction) — 접근 권한이 있는 사용자만 열람할 수 있습니다. 자체 코드의 공개 라이선스는 아직 정하지 않았습니다.
+저장소: [caribbeanbay/eras-pod-prediction](https://github.com/caribbeanbay/eras-pod-prediction) — 접근 권한이 있는 사용자만 열람할 수 있습니다. 자체 코드의 라이선스는 Public 전환 전에 결정하기로 했으며, 현재는 라이선스를 부여하지 않았습니다 (2026-11-05 사용자 결정).
 
 이번 정리에서 `src/`의 모델·전처리·평가 소스와 기존 `configs/`를 변경하지 않았습니다. 기존 모델·예측·원고도 변경하지 않았습니다. `.gitattributes`로 기존 소스·설정의 개행 변환을 막아 Git 등록 시 파일 내용을 유지합니다.
 

@@ -1,57 +1,40 @@
-# 소스 코드만 Git에 등록하기
+# Repository access and source packaging
 
-2026-11-05에 [caribbeanbay/eras-pod-prediction](https://github.com/caribbeanbay/eras-pod-prediction)의 `main` 브랜치에 코드·문서 81개를 등록했다. 저장소는 **Private**이며 Public 공개와 자체 코드 라이선스 선택은 아직 하지 않았다. 최초 코드 커밋은 `0707e59`이다.
+[caribbeanbay/eras-pod-prediction](https://github.com/caribbeanbay/eras-pod-prediction) was registered as a **private** repository on November 5, 2026. Public release and the license for this project's own code remain undecided.
 
-기존 연구 폴더 또는 `.git` 이력은 복사하지 않았다. 기존 소스·설정 59개의 커밋 내용과 정리 전 코드 내용을 바이트 단위로 대조했다. 이 확인은 코드에 한하며 실제 자료나 체크포인트를 읽은 검사가 아니다.
+The repository was created from the source allowlist with a separate Git history. It does not include the original research directory or its Git history.
 
-등록된 저장소를 받으려면 접근 권한이 있는 GitHub 계정으로 인증한 후 실행한다. 원본 연구 폴더 안에 덮어쓰지 않는다.
+## Clone with authorized access
+
+Authenticate with a GitHub account that has repository access, then clone into a separate directory:
 
 ```bash
 git clone https://github.com/caribbeanbay/eras-pod-prediction.git
 cd eras-pod-prediction
 ```
 
-아래 1절은 등록된 저장소에서도 사용할 수 있다. 2절은 **별도의 새 빈 저장소를 만들 때만** 참고하는 절차이며, 이미 등록된 저장소에서 다시 초기화할 필요는 없다.
+A private repository URL alone does not provide reviewer access. When review access is needed, the researcher can arrange repository access or provide an allowlisted source archive through the appropriate review channel.
 
-## 1. 허용 목록 검사
+## Check and package the source
 
-코드 전용 저장소 또는 허용 목록으로 만든 ZIP을 새로 푼 폴더에서:
+From the source-only repository:
 
 ```bash
-python -B tools/prepare_public_release.py
 python -B tools/audit_source_only.py
+python -B tools/prepare_public_release.py
+python -B tools/prepare_public_release.py --archive ../ERAS_public_code.zip
 ```
 
-두 검사는 프로젝트 함수를 실행하지 않는다. 소스 검사 성공은 논문 성능 재현이 아니다. 합성 검사는 README의 별도 명령을 따른다.
+Packaging follows [SOURCE_MANIFEST.txt](../SOURCE_MANIFEST.txt), and an existing archive is not overwritten. The tools do not copy Git history or search data, model, and result directories. Static checks do not execute the analysis pipeline. Synthetic checks are documented in the [README](../README.md).
 
-## 2. 새 빈 저장소를 만드는 경우의 Git 구성
+Keep the repository and source archives separate from the original research installation. Limit commits to source, configuration, documentation, and synthetic support files. `.gitignore` complements the allowlist but is not itself a guarantee that a file is suitable for release.
 
-```bash
-git init -b main
-git add -- .gitignore .gitattributes README.md RELEASE_NOTES.md SOURCE_MANIFEST.txt THIRD_PARTY_NOTICES.md requirements.in requirements-synthetic.txt src configs tools examples tests docs
-git diff --cached --stat
-git -c core.whitespace=cr-at-eol diff --cached --check
-git status --short
-```
+## Public-release metadata
 
-위 명령은 **허용 목록으로 만든 새 ZIP을 푼 폴더에서만** 사용한다. staged 파일과 diff를 확인한 후 커밋한다. 자료가 있는 원본 연구 폴더에서 `git add .` 또는 `git add -A`를 실행하지 않는다.
+- Decide public visibility and an explicit license for the project's own code before presenting the repository as an open-source release. Add a license file to the source allowlist only after that decision.
+- Record actual release tags and citation details when available. Distinguish a code version from a manuscript version.
+- Include a DOI only after one has been issued.
+- Preserve the stated exclusions for patient data, trained weights, individual predictions, and actual execution outputs.
+- Describe the partial original-run environment record accurately; do not call it a complete environment lock.
 
-```bash
-git commit -m "Prepare ERAS analysis source release"
-```
-
-아래는 현재 사용한 원격 주소다. 이미 설정된 저장소에서 `remote add`를 반복하지 않는다. 변경된 코드를 올리기 전 staged 파일을 다시 확인하고 기존 브랜치의 이력을 강제로 덮어쓰지 않는다.
-
-```bash
-git remote add origin "https://github.com/caribbeanbay/eras-pod-prediction.git"
-git push -u origin main
-```
-
-## 3. 공개 메타데이터
-
-- 자체 코드 라이선스는 Public 전환 전에 결정한다 (2026-11-05 사용자 결정). 선택 후 `LICENSE`와 허용 목록에 추가한다. 라이선스 미선택을 open-source 라이선스 부여 완료라고 설명하지 않는다.
-- 실제 URL·공개 tag를 README·원고에 기록한다. 코드 버전과 원고 ver1.1 등의 문서 버전을 구분한다.
-- DOI가 필요하면 실제로 발급받은 후 기재한다.
-- 연구 당시 환경과 현재 환경을 구분한다. 비밀정보 없는 패키지 버전만 공개 문서에 반영한다.
-
-환자자료·가중치 제한과 현재 소스 범위를 명시한다. 원고의 모든 결과를 이 묶음만으로 즉시 재현할 수 있다고 주장하지 않는다.
+The source scope and model-distribution policy are documented in [Release and model policy](RELEASE_AND_MODEL_POLICY.md).

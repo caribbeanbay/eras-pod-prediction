@@ -1,5 +1,5 @@
-# 완전 합성 예제와 합성 테스트 전용 최소 의존성입니다.
-# 실제 연구 환경의 버전 lock 또는 GPU/체크포인트 호환성 선언이 아닙니다.
-# Python >=3.11; pytest, torch, transformers, 사전학습 모델은 필요하지 않습니다.
+# Minimal dependencies for the fully synthetic example and tests.
+# Not a research environment lock or a statement of GPU/checkpoint compatibility.
+# Python >=3.11; pytest, torch, transformers, and pretrained models are not required.
 numpy
 pandas

@@ -221,7 +221,7 @@ import os
 import re
 import tempfile
 
-DEFAULT_ROOT = str(Path(__file__).resolve().parents[1])
+DEFAULT_ROOT = str(Path(__file__).resolve().parents[2])
 FIGURE5_STEM = "Figure5_calibration_clinical_POD"
 FIGURE5_MODELS = ("structured_gru", "nursing_transformer", "late_logistic")
 FIGURE5_PANELS = (("DG_PPG", 2), ("TG_PG", 3), ("TG_PG", 4))

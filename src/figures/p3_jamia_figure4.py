@@ -558,7 +558,7 @@ import sys
 import tempfile
 import time
 
-DEFAULT_ROOT = str(Path(__file__).resolve().parents[1])
+DEFAULT_ROOT = str(Path(__file__).resolve().parents[2])
 FIGURE4_STEM = "Figure4_confusion_clinical_POD"
 
 

@@ -225,7 +225,7 @@ import sys
 import tempfile
 import time
 
-DEFAULT_ROOT = str(Path(__file__).resolve().parents[1])
+DEFAULT_ROOT = str(Path(__file__).resolve().parents[2])
 STEM = "Figure3_ROC_PR_clinical_POD"
 
 

@@ -2,9 +2,11 @@
 
 위절제술 후 ERAS 실패 예측을 위한 정형정보 GRU, 간호기록 KLUE-BERT Transformer, late-logistic fusion과 5-fold 확률 평균 앙상블의 분석 코드입니다. 기존에 정리한 소스를 유지하면서 실행 설명·환경 확인·합성 예제·공개 파일 구성을 보완했습니다.
 
-**상태: 공개용 코드 구성 완료 / 정적·합성 검사 완료 / 실제 자료 실행 미수행 / Git 원격 공개 미수행.**
+**상태: 코드 구성·정적·합성 검사 완료 / Private 저장소 등록 완료 (2026-11-05) / Public 공개 미수행 / 실제 자료 실행 미수행.**
 
-이번 정리에서 `src/`의 모델·전처리·평가 소스와 기존 `configs/`를 변경하지 않았습니다. 기존 모델·예측·원고도 변경하지 않았습니다. 자체 코드의 공개 라이선스와 저장소 URL은 아직 지정하지 않았습니다.
+저장소: [caribbeanbay/eras-pod-prediction](https://github.com/caribbeanbay/eras-pod-prediction) — 접근 권한이 있는 사용자만 열람할 수 있습니다. 자체 코드의 공개 라이선스는 아직 정하지 않았습니다.
+
+이번 정리에서 `src/`의 모델·전처리·평가 소스와 기존 `configs/`를 변경하지 않았습니다. 기존 모델·예측·원고도 변경하지 않았습니다. `.gitattributes`로 기존 소스·설정의 개행 변환을 막아 Git 등록 시 파일 내용을 유지합니다.
 
 ## 빠르게 실행하기 — 완전 합성 예제
 
@@ -76,13 +78,13 @@ python -B -m unittest discover -s tools -p 'test_print_environment.py' -v
 python -B tools/prepare_public_release.py --archive ../ERAS_public_code.zip
 ```
 
-허용 목록 [SOURCE_MANIFEST.txt](SOURCE_MANIFEST.txt)의 코드·문서만 읽습니다. 자료·모델·결과 폴더와 Git 이력을 검색하지 않으며 기존 ZIP을 덮어쓰지 않습니다. 이 검사는 개인정보 안전성 인증이 아닙니다. 새 소스 ZIP만 빈 폴더에 풀어 Git 저장소를 시작하세요. [Git 등록 절차](docs/GIT_RELEASE.md)
+허용 목록 [SOURCE_MANIFEST.txt](SOURCE_MANIFEST.txt)의 코드·문서만 읽습니다. 자료·모델·결과 폴더와 Git 이력을 검색하지 않으며 기존 ZIP을 덮어쓰지 않습니다. 이 검사는 개인정보 안전성 인증이 아닙니다. 현재 저장소는 허용 목록의 파일만 별도 폴더로 옮겨 새 Git 이력으로 등록했습니다. [Git 등록 상태와 절차](docs/GIT_RELEASE.md)
 
 ## 자료·모델 요청과 인용
 
 환자자료는 공개하지 않습니다. 가중치는 이 패키지에 포함하지 않으며 제공을 약속하지 않습니다. 비식별 자료로 재학습하는 경우도 기존 논문 모델과 분리하여 검증해야 합니다. [모델 요청 대응·남은 결정](docs/RELEASE_AND_MODEL_POLICY.md)
 
-최종 논문 서지정보·저장소 URL·release tag·DOI가 확정되면 실제 정보만 원고와 README에 반영합니다. 가상의 인용 정보는 넣지 않았습니다.
+최종 논문 서지정보·공개 여부·release tag·DOI가 확정되면 실제 정보만 원고와 README에 반영합니다. Private 등록을 공개 완료로 설명하지 않으며 가상의 인용 정보는 넣지 않았습니다.
 
 ## 문제 제보와 변경
 

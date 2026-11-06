@@ -6,7 +6,28 @@ Analysis source code for predicting enhanced recovery after surgery (ERAS) failu
 
 Repository: [caribbeanbay/eras-pod-prediction](https://github.com/caribbeanbay/eras-pod-prediction). Only authorized GitHub accounts can access this private repository. Adding a license does not change repository visibility or automatically grant repository access.
 
-This documentation and licensing update does not modify the model, preprocessing, or evaluation source code, configurations, existing models, predictions, or manuscript. No patient-data processing, training, inference, or real-data validation was performed for this update.
+This documentation and navigation update does not modify the model, preprocessing, or evaluation source code, configurations, existing models, predictions, or manuscript. No patient-data processing, training, inference, or real-data validation was performed for this update.
+
+## Repository guide
+
+| Start here | Purpose |
+|---|---|
+| [Synthetic example](examples/README.md) | A data-free demonstration for new users |
+| [Workflow commands](docs/RESEARCH_WORKFLOW.md) | Training, validation, test, metrics, figures, and XAI |
+| [Source map](src/README.md) | Implementation files grouped by role, including reused Stage 1/2 dependencies |
+| [Environment](docs/ENVIRONMENT.md) | Installation and historical-environment limitations |
+| [Release and model policy](docs/RELEASE_AND_MODEL_POLICY.md) | Private access, licensed code scope, and excluded material |
+
+Use one launcher to find the ten research workflows:
+
+```bash
+python -B tools/run_workflow.py --list
+python -B tools/run_workflow.py --help
+```
+
+Listing and top-level help do not import project modules or execute research workflows. To run a workflow, use `python tools/run_workflow.py WORKFLOW [original arguments]` from the repository root. The launcher delegates to the existing script without changing its defaults or the working directory. See the workflow guide for complete arguments. Real-data workflows are researcher-run operations.
+
+The original `src/` files and dated folder names are retained because source signatures and file-relative paths are used by checkpoint and input binding. The [source map](src/README.md) explains why older-looking modules remain dependencies; they are not interchangeable experimental runners.
 
 ## License and permitted use
 
@@ -92,9 +113,12 @@ Historical package versions, CUDA combinations, and CLI overrides must not be in
 python -B tools/audit_source_only.py
 python -B tools/prepare_public_release.py
 python -B -m unittest discover -s tests -p 'test_release_manifest.py' -v
+python -B -m unittest discover -s tests -p 'test_workflow_launcher.py' -v
 python -B -m unittest discover -s tools -p 'test_print_environment.py' -v
 python -B tools/prepare_public_release.py --archive ../ERAS_public_code.zip
 ```
+
+The launcher tests mock subprocess execution and never run a research workflow.
 
 The `public` names in existing packaging commands are historical tool names; they do not publish the repository or confer unrestricted reuse rights. Distribution remains subject to [LICENSE](LICENSE).
 
@@ -109,3 +133,4 @@ Add only verified manuscript bibliographic details, release tags, and a DOI if o
 ## Issues and changes
 
 Report problems using reproducible synthetic inputs and patient-free error codes. Do not attach actual patient data, checkpoints, predictions, or execution logs to issues. Record changes to analysis logic as separate versions and distinguish them from the original manuscript results.
+

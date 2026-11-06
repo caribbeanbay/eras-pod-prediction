@@ -18,6 +18,7 @@ examples/README.md
 examples/synthetic_walkthrough.py
 requirements-synthetic.txt
 requirements.in
+src/README.md
 src/p0_aggregate_audit.py
 src/p0_episode.py
 src/p1_preflight.py
@@ -76,9 +77,12 @@ src/stage3_xai_20261026/xai_source.py
 src/stage3_xai_20261026/xai_summary.py
 tests/test_release_manifest.py
 tests/test_synthetic_public_api.py
+tests/test_workflow_launcher.py
 tools/audit_source_only.py
 tools/check_checkpoint_compatibility.py
 tools/prepare_public_release.py
 tools/print_environment.py
+tools/run_workflow.py
 tools/test_checkpoint_compatibility_synthetic.py
 tools/test_print_environment.py
+

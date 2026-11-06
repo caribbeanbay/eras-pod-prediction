@@ -1,7 +1,8 @@
-# 공개 코드·문서 허용 목록: 2026-11-04
-# 환자자료·모델·실제 결과·로그·기존 Git 이력은 포함하지 않는다.
+# Source and documentation allowlist: updated 2026-11-06
+# Excludes patient data, model artifacts, actual results/logs, and prior Git history.
 .gitattributes
 .gitignore
+LICENSE
 README.md
 RELEASE_NOTES.md
 SOURCE_MANIFEST.txt

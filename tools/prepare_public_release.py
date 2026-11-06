@@ -1,7 +1,7 @@
-"""허용 목록의 코드·문서만 검사하고 선택적으로 ZIP으로 묶는다.
+"""Check allowlisted source and documentation and optionally create a ZIP archive.
 
-자료 폴더나 Git 이력을 탐색하지 않는다. 프로젝트 모듈을 import하지 않는다.
---archive를 지정하지 않으면 파일 생성 없이 검사만 한다.
+Does not traverse data folders or Git history, or import project modules.
+Without --archive, checks the package without creating files.
 """
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def validate_name(name: str) -> None:
 
 def require_plain_path(path: Path):
     metadata = path.lstat()
-    # Python 3.11에도 적용: Windows junction과 기타 reparse point도 제외한다.
+    # Also reject Windows junctions and other reparse points on Python 3.11.
     if (stat.S_ISLNK(metadata.st_mode)
             or getattr(metadata, "st_file_attributes", 0) & 0x400):
         raise ReleaseError("LINKED_SOURCE_NOT_ALLOWED")
@@ -63,7 +63,7 @@ def require_plain_path(path: Path):
 
 
 def _read_source(root: Path, name: str) -> bytes:
-    validate_name(name)  # 경로 허용 여부를 파일 검사보다 먼저 판정한다.
+    validate_name(name)  # Validate the path allowlist before inspecting the file.
     path = root
     require_plain_path(path)
     for part in PurePosixPath(name).parts:
@@ -84,7 +84,7 @@ def collect_sources(root: Path) -> dict[str, bytes]:
         raise ReleaseError("INCOMPLETE_MANIFEST")
     if len({n.casefold() for n in names}) != len(names):
         raise ReleaseError("DUPLICATE_MANIFEST_ENTRY")
-    # 전체 목록을 먼저 검사한다. 거절된 경로의 존재 여부도 확인하지 않는다.
+    # Validate all paths first; do not even check whether rejected paths exist.
     for name in names:
         validate_name(name)
     payload = {}
@@ -98,7 +98,7 @@ def collect_sources(root: Path) -> dict[str, bytes]:
                 raise ReleaseError(f"{category}: {name}:{line}")
         if name.endswith(".py"):
             tree = ast.parse(text, filename=name, feature_version=(3, 11))
-            compile(tree, name, "exec")  # 실행하지 않는다.
+            compile(tree, name, "exec")  # Do not execute.
         elif name.endswith(".toml"):
             tomllib.loads(text)
         payload[name] = content
@@ -112,12 +112,12 @@ def write_archive(payload: dict[str, bytes], target: Path, root: Path) -> str:
         raise ReleaseError("ZIP_SUFFIX_REQUIRED")
     target = Path(os.path.abspath(target))
     root = Path(os.path.abspath(root))
-    # ..를 정규화하고 출력 부모의 symlink/junction 우회도 거절한다.
+    # Normalize .. and reject symlink/junction traversal in output parent paths.
     for parent in reversed(target.parents):
         require_plain_path(parent)
     if target.is_relative_to(root):
         raise ReleaseError("ARCHIVE_MUST_BE_OUTSIDE_SOURCE_PACKAGE")
-    # x 모드: 기존 파일을 덮어쓰지 않는다. 자료 폴더를 순회하지 않는다.
+    # Exclusive creation preserves existing files; do not traverse data folders.
     with target.open("xb") as raw:
         with zipfile.ZipFile(raw, "w", compression=zipfile.ZIP_DEFLATED) as archive:
             for name, content in payload.items():
@@ -125,13 +125,13 @@ def write_archive(payload: dict[str, bytes], target: Path, root: Path) -> str:
                 info.compress_type = zipfile.ZIP_DEFLATED
                 info.external_attr = 0o100644 << 16
                 archive.writestr(info, content)
-    # 방금 만든 코드 전용 ZIP만 해시한다. 연구 산출물은 읽지 않는다.
+    # Hash only the newly created source-only ZIP; do not read research artifacts.
     return hashlib.sha256(target.read_bytes()).hexdigest()
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, help="새 코드 ZIP 경로; 생략하면 검사만")
+    parser.add_argument("--archive", type=Path, help="Path for a new source ZIP; omit to check only")
     args = parser.parse_args(argv)
     try:
         payload = collect_sources(ROOT)
@@ -141,7 +141,7 @@ def main(argv=None):
             digest = write_archive(payload, args.archive, ROOT)
             print(f"[release] archive=CREATED sha256={digest}")
     except (ReleaseError, OSError, UnicodeError, SyntaxError, ValueError) as error:
-        # 소스에 기록한 고정 오류만 표시한다. OS 예외 내용은 숨긴다.
+        # Show only fixed local errors; suppress operating-system exception details.
         code = str(error) if isinstance(error, ReleaseError) else type(error).__name__
         print(f"[release] status=INCOMPLETE code={code}", file=sys.stderr)
         return 1

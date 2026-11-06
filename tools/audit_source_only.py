@@ -1,7 +1,7 @@
-"""공개 전 코드 초안의 문법·의존성·민감 경로를 정적으로 검사한다.
+"""Statically check the source package for syntax, dependencies, and sensitive paths.
 
-프로젝트 모듈을 import하거나 실행하지 않는다. 이 패키지의 src/*.py와
-configs/*.toml만 읽으며 DB·모델·결과·로그에는 접근하지 않는다.
+Does not import or execute project modules. Reads only Python sources under src/
+and TOML configurations under src/ and configs/, not databases, models, results, or logs.
 """
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def main():
             tomllib.loads(source)
             continue
         tree = ast.parse(source, filename=relative, feature_version=(3, 11))
-        compile(tree, relative, "exec")  # 컴파일만 수행하며 exec/import하지 않는다.
+        compile(tree, relative, "exec")  # Compile only; do not execute or import.
         for name, line in module_references(tree):
             if name in available or name in sys.stdlib_module_names or name == "__future__":
                 continue
@@ -61,16 +61,16 @@ def main():
                 missing.setdefault(name, []).append((relative, line))
             else:
                 dependencies.add(name)
-    print("정적 문법 검사: 통과 (Python 3.11 구문 기준; 실행 환경 호환성 미검증)")
-    print("Python 소스 수:", len(py_files), "TOML 설정 수:", len(toml_files))
-    print("프로젝트 import/학습/추론/자료 접근: 미수행")
-    print("외부 모듈:", ", ".join(sorted(dependencies)))
-    print("누락된 정적 로컬 의존성:", len(missing))
+    print("Static syntax check: PASS (Python 3.11 grammar; runtime compatibility not verified)")
+    print("Python sources:", len(py_files), "TOML configurations:", len(toml_files))
+    print("Project imports, training, inference, and patient-data access: NOT_RUN")
+    print("External modules:", ", ".join(sorted(dependencies)))
+    print("Missing static local dependencies:", len(missing))
     for name, locations in sorted(missing.items()):
-        print("누락 모듈:", name, "; 참조:", ", ".join(f"{p}:{n}" for p, n in locations))
-    print("민감 경로·자격증명 패턴:", len(findings))
+        print("Missing module:", name, "; references:", ", ".join(f"{p}:{n}" for p, n in locations))
+    print("Sensitive-path or credential patterns:", len(findings))
     for path, line, kind in findings:
-        print("정적 검토 필요:", path, "행", line, "종류", kind)
+        print("Static review required:", path, "line", line, "category", kind)
     return 1 if missing or findings else 0
 
 

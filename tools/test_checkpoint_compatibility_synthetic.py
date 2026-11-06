@@ -1,7 +1,7 @@
-"""표준 라이브러리와 합성 객체만 사용하는 검사 도구 테스트.
+"""Tests for the compatibility tool using only the standard library and synthetic objects.
 
-실제 프로젝트 모듈, torch, 모델, 자료를 import/조회하지 않는다.
-임시 파일도 이 테스트에서 만든 합성 run.json/TOML뿐이다.
+Does not import or inspect real project modules, torch, models, or data.
+Temporary files are limited to synthetic run.json and TOML files created by these tests.
 """
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy

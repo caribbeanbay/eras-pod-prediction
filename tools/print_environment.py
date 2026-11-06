@@ -1,9 +1,9 @@
-"""지정 패키지의 설치 버전만 출력하는 연구자용 환경 기록 도구.
+"""Researcher-run tool that reports installed versions of specified packages only.
 
-프로젝트 모듈, torch 또는 transformers를 import하지 않는다. 환자 입력,
-체크포인트, 설정, 로그, 캐시를 조회하지 않고 파일을 생성하지 않는다.
-pip freeze, 패키지 출처 URL, 설치 경로, 환경변수, 사용자명, 호스트명은 출력하지 않는다.
-실행한 현재 환경의 메타데이터이며 과거 학습 환경을 증명하는 도구가 아니다.
+Does not import project modules, torch, or transformers. Does not inspect patient inputs,
+checkpoints, configurations, logs, or caches, and does not create files.
+Does not print pip freeze, package URLs, installation paths, environment variables, usernames, or hostnames.
+Reports the current environment only; it does not verify the historical training environment.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ SAFE_VERSION = re.compile(r"[0-9][A-Za-z0-9.!+_-]*\Z")
 
 
 def installed_versions(reader: Callable[[str], str] = version) -> dict[str, str]:
-    """고정 허용 목록에 해당하는 패키지 버전만 조회한다."""
+    """Query versions only for packages in the fixed allowlist."""
     result = {}
     for package in PACKAGES:
         try:
@@ -33,7 +33,7 @@ def installed_versions(reader: Callable[[str], str] = version) -> dict[str, str]
         except PackageNotFoundError:
             result[package] = "NOT_INSTALLED"
         except Exception:
-            # 예외 메시지에는 설치 경로가 포함될 수 있으므로 출력하지 않는다.
+            # Exception messages may include installation paths, so do not print them.
             result[package] = "METADATA_UNAVAILABLE"
         else:
             result[package] = value if isinstance(value, str) and SAFE_VERSION.fullmatch(value) else "VERSION_NOT_PRINTED"
@@ -67,9 +67,9 @@ def build_report(
 
 def requirements_lines(packages: Mapping[str, str]) -> list[str]:
     lines = [
-        "# 현재 환경의 지정 패키지 버전 스냅샷; 전체 의존성 lock이 아닙니다.",
-        "# 원 연구 실행 환경에서 얻은 출력인지 연구자가 확인해야 합니다.",
-        "# CUDA 빌드/드라이버 및 패키지 배포 인덱스는 별도로 확인합니다.",
+        "# Snapshot of specified package versions in the current environment; not a full dependency lock.",
+        "# The researcher must confirm whether this output comes from the original research environment.",
+        "# Verify CUDA builds/drivers and package distribution indexes separately.",
     ]
     for package in PACKAGES:
         value = packages[package]

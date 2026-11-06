@@ -1,4 +1,4 @@
-"""소스 공개용 합성 회귀 검사. 파일 입력/모델/실제 자료 fixture를 사용하지 않는다."""
+"""Synthetic source-release regression checks without input files, models, or real-data fixtures."""
 from __future__ import annotations
 
 from contextlib import redirect_stdout
@@ -20,7 +20,7 @@ from clinical_metrics import cluster_draws
 
 class SyntheticPublicAPI(unittest.TestCase):
     def setUp(self):
-        # 합성 identity 점검도 집계를 출력하므로 테스트 결과를 읽기 쉽게 모은다.
+        # Capture aggregate output from synthetic identity checks to keep test output readable.
         self.stdout = redirect_stdout(io.StringIO())
         self.stdout.__enter__()
         self.addCleanup(self.stdout.__exit__, None, None, None)
@@ -61,7 +61,7 @@ class SyntheticPublicAPI(unittest.TestCase):
 
     def test_ambiguous_episode_link_is_rejected(self):
         episodes = self.episodes()
-        # POD/입원기간을 전혀 제한하지 않으면 같은 사람의 두 수술 모두 후보이다.
+        # Without POD or admission bounds, both surgeries for the same person are candidates.
         with self.assertRaises(EpisodeLinkageError):
             link_events_to_episodes(make_synthetic_events(), episodes, event_time_col="event_time",
                                     context="synthetic.ambiguous")

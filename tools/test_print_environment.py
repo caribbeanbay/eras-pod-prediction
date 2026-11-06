@@ -1,4 +1,4 @@
-"""환경 메타데이터 도구의 합성 검사: 설치 환경은 조회하지 않는다."""
+"""Synthetic tests for the environment tool without querying the installed environment."""
 from importlib.metadata import PackageNotFoundError
 import unittest
 

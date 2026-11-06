@@ -19,11 +19,11 @@ WORKFLOWS = {
     "test": "src/stage3_test_20261017/run.py",
     "metrics": "src/stage3_clinical_metrics_20261022/run.py",
     "xai": "src/stage3_xai_20261026/run.py",
-    "figure1": "src/p3_jamia_figure1.py",
-    "figure2": "src/p3_jamia_figure2.py",
-    "figure3": "src/p3_jamia_figure3.py",
-    "figure4": "src/p3_jamia_figure4.py",
-    "figure5": "src/p3_jamia_figure5.py",
+    "figure1": "src/figures/p3_jamia_figure1.py",
+    "figure2": "src/figures/p3_jamia_figure2.py",
+    "figure3": "src/figures/p3_jamia_figure3.py",
+    "figure4": "src/figures/p3_jamia_figure4.py",
+    "figure5": "src/figures/p3_jamia_figure5.py",
 }
 
 

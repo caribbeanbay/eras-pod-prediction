@@ -1,8 +1,9 @@
-"""완전히 합성한 입력으로 기존 연결·앙상블·평가 함수를 확인한다.
+"""Exercise existing linkage, ensemble, and metric functions with synthetic inputs.
 
-실제 환자자료를 읽거나 변형한 예제가 아니다. 아래 사람 표식·2050년 날짜·
-레이블·확률은 예제 작성을 위해 만든 값이다. 모델 학습/추론, BERT 다운로드,
-DB/CSV/체크포인트 읽기와 결과 파일 저장을 수행하지 않는다.
+The identifiers, dates in 2050, labels, and probabilities below are invented for
+this example; they are not read from or derived from patient data. This script
+does not train models, run model inference, download BERT, read databases,
+CSV files, or checkpoints, or save result files.
 """
 from __future__ import annotations
 
@@ -13,8 +14,8 @@ import sys
 import numpy as np
 import pandas as pd
 
-# 이 세 모듈은 정적 검토한 소스이며 import 시 자료를 읽지 않는다.
-# 전체 연구 runner, 실제 자료 loader와 모델 모듈을 import하지 않는다.
+# These three modules were statically reviewed and do not read data on import.
+# Research runners, real-data loaders, and model modules are not imported.
 SOURCE = Path(__file__).resolve().parents[1] / "src"
 for directory in (SOURCE, SOURCE / "stage3_validation_20261017",
                   SOURCE / "stage3_clinical_metrics_20261022"):
@@ -26,7 +27,7 @@ from clinical_metrics import operating_metrics
 
 
 def make_synthetic_registry() -> pd.DataFrame:
-    """동일한 합성 사람의 두 수술을 포함한 네 episode를 메모리에서 만든다."""
+    """Create four episodes in memory, including two surgeries for one synthetic person."""
     return pd.DataFrame({
         "synthetic_person": ["SYNTHETIC_A", "SYNTHETIC_A", "SYNTHETIC_B", "SYNTHETIC_C"],
         "surgery": ["2050-01-10 08:00", "2050-03-10 09:00", "2050-04-10 10:00", "2050-05-10 11:00"],
@@ -38,7 +39,7 @@ def make_synthetic_registry() -> pd.DataFrame:
 
 
 def make_synthetic_events() -> pd.DataFrame:
-    """DG/PPG cutoff 뒤의 POD5 이벤트 1개를 포함한다. 실제 측정값은 없다."""
+    """Include one POD5 event beyond the DG/PPG cutoff, with no real measurements."""
     return pd.DataFrame({
         "patient_id": ["SYNTHETIC_A", "SYNTHETIC_A", "SYNTHETIC_A", "SYNTHETIC_B", "SYNTHETIC_C"],
         "event_time": ["2050-01-12 09:00", "2050-03-12 12:00", "2050-01-15 08:00",
@@ -49,9 +50,9 @@ def make_synthetic_events() -> pd.DataFrame:
 
 
 def make_synthetic_fold_predictions() -> dict:
-    """모델이 산출한 값이 아닌 합성 확률로 기존 5-fold 평균 계약을 예시한다."""
+    """Demonstrate the five-fold mean contract using invented, not model-generated, probabilities."""
     base = np.tile(np.asarray([0.2, 0.4, 0.6, 0.8])[:, None], (1, 7))
-    base[:2, 5:] = np.nan  # DG/PPG의 허용 POD는 0-4이다.
+    base[:2, 5:] = np.nan  # DG/PPG permits POD0-4 only.
     return {
         fold: {name: base.copy() + (fold - 2) * 0.01 for name in COMPARISONS}
         for fold in range(5)
@@ -70,7 +71,7 @@ def run_synthetic_walkthrough() -> dict:
         max_pod_col="last_pod", context="synthetic.link", unmatched_policy="drop",
     )
     ensemble = equal_probability_mean(make_synthetic_fold_predictions())
-    # 임계값 0.5는 예제 동작 확인용 상수이다. 연구의 Youden 임계값이 아니다.
+    # The 0.5 threshold is an example constant, not a study-derived Youden threshold.
     metrics = operating_metrics(np.asarray([0, 0, 1, 1]), ensemble["structured_gru"][:, 2], 0.5)
     return {
         "status": "SYNTHETIC_EXAMPLE_COMPLETE",

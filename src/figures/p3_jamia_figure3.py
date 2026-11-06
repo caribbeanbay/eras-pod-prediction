@@ -1,11 +1,12 @@
-"""Figure 3: 기존 Stage3 Test 예측으로 임상 POD별 ROC·PR 곡선 작성.
+"""Figure 3: ROC and PR curves at clinical PODs from stored Stage 3 test predictions.
 
-연구자 서버 실행 전용. import 시 자료 접근 없음.
-기존 clinical_source.load_completed_test를 재사용한다. 저장 예측에 episode
-키와 정답이 없어 기존 입력 로더와 signature로 원래 입력 연결을 확인한다.
-연구자 실행 시 기존 DB/전처리 입력을 읽을 수 있지만 학습, 추론, tokenizer
-실행, 보정 적합, 임계값 선택은 하지 않는다. 출력은 그림 3개와 집계 진행뿐이다.
-Codex는 실제 자료에 이 코드를 실행하지 않는다.
+Researcher-run only; importing this module does not access research material.
+Reuse clinical_source.load_completed_test. Stored predictions lack episode keys
+and outcomes, so existing input loaders and signatures verify the original input
+binding. Researcher execution may read the original database and prepared inputs,
+but does not train, infer, tokenize, fit calibration, or select thresholds.
+Outputs are three figure formats and aggregate progress only.
+Codex must not execute this module on actual research material.
 """
 
 
@@ -61,8 +62,8 @@ def _coordinate_pair(x, y, kind):
         if (x[0], y[0], x[-1], y[-1]) != (0.0, 0.0, 1.0, 1.0):
             raise ValueError("ROC_ENDPOINTS_INVALID")
     else:
-        # sklearn의 내림차순 recall도 허용하고, 정렬 없이 전체 배열만 뒤집는다.
-        # 오름차순 recall에서 where='pre'를 사용하여 AP의 계단 적분을 보존한다.
+        # Accept sklearn's descending recall by reversing the full arrays, without sorting.
+        # Use where='pre' with ascending recall to preserve the step-integral definition of AP.
         if not ascending and descending:
             x, y = x[::-1], y[::-1]
         elif not ascending:
@@ -73,7 +74,7 @@ def _coordinate_pair(x, y, kind):
 
 
 def validate_curves(curves):
-    """그림 입력을 검사하고 호출자 입력을 바꾸지 않은 정규화 payload를 반환한다."""
+    "Validate plotting inputs and return a normalized payload without modifying the caller's inputs."
     if not isinstance(curves, Mapping):
         raise ValueError("CURVE_PAYLOAD_INVALID")
     raw_panels = curves.get("panels")
@@ -113,17 +114,17 @@ def validate_curves(curves):
 
 
 def plot_figure3(curves, outdir, font_family="Arial", synthetic=False):
-    """검사한 ROC/PR 좌표로 PDF·SVG·400 dpi PNG를 저장하고 경로 dict를 반환한다.
+    """Save PDF, SVG, and 400-dpi PNG from validated ROC/PR coordinates.
 
-    curves는 지정된 세 임상 시점과 세 모델의 좌표·집계만 포함한다.
-    ROC는 FPR/TPR 오름차순을 선형 연결하여 표준 사다리꼴 AUROC와 일치시킨다.
-    PR은 recall 오름차순 또는 sklearn 내림차순이다.
-    PR을 오름차순으로 정규화한 후 pre-step으로 표시하여 AP의 계단 정의를
-    유지한다. 좌표를 보간하거나 곡선을 평활화하지 않으며 AUROC/AP도
-    다시 계산하지 않는다. 실제 입력 경로의 기본값과 파일 읽기 기능은 없다.
-    그림에는 축·패널·수술군/POD·범례·곡선만 남기고 표본수와 해석 설명은
-    논문의 Figure legend에서 제시한다.
-    synthetic=True이면 _demo 파일명 및 합성 자료 워터마크를 강제한다.
+    Return a dict of paths. curves contains only coordinates and aggregates for
+    three models at the three clinical landmarks. Connect ascending FPR/TPR
+    coordinates linearly, matching trapezoidal AUROC. PR recall may ascend or
+    use sklearn's descending order; normalize to ascending recall and draw
+    pre-steps to preserve the AP definition. Do not interpolate or smooth curves,
+    and do not recompute AUROC/AP. No default input path or file reader is used.
+    Keep axes, panel/group/POD labels, model keys, and curves in the figure;
+    place sample sizes and interpretation in the manuscript figure legend.
+    synthetic=True enforces demo filenames and a synthetic-data watermark.
     """
     payload = validate_curves(curves)
     if not isinstance(font_family, str) or not font_family.strip():
@@ -225,12 +226,12 @@ import sys
 import tempfile
 import time
 
-DEFAULT_ROOT = str(Path(__file__).resolve().parents[1])
+DEFAULT_ROOT = str(Path(__file__).resolve().parents[2])
 STEM = "Figure3_ROC_PR_clinical_POD"
 
 
 class Figure3Error(ValueError):
-    """환자 값이 없는 고정 오류 코드."""
+    'Fixed error codes that contain no patient values.'
 
 
 def need(condition, code):
@@ -250,7 +251,7 @@ def _existing_point(row, key):
 
 
 def build_curves(completed):
-    """기존 검증·POD 마스크를 재사용하는 순수 함수. 원본 배열을 바꾸지 않는다."""
+    'Reuse existing validation and POD masks without I/O or modifying original arrays.'
     import numpy as np
     from sklearn.metrics import roc_curve, precision_recall_curve, roc_auc_score, average_precision_score
     from clinical_metrics import _validate, _existing_row, MINIMUM_PATIENTS
@@ -268,7 +269,7 @@ def build_curves(completed):
         n_patients = len(set(patients[active]))
         eligible_patients = len(set(patients[eligible]))
         support = [len(set(patients[active & (y == label)])) for label in (0, 1)]
-        # 완료된 평가의 기존 소수 집단 표시 기준을 그대로 사용한다.
+        # Preserve the completed evaluation's existing small-group release rules.
         need(min(support) >= MINIMUM_PATIENTS, "EXISTING_CLASS_SUPPORT_RULE_NOT_MET")
         models = {}
         for name in MODELS:
@@ -286,7 +287,7 @@ def build_curves(completed):
                 need(math.isclose(_existing_point(row, key), point, rel_tol=0, abs_tol=1e-8),
                      "STORED_PREDICTION_METRIC_MISMATCH")
             fpr, tpr, _ = roc_curve(labels, probability, pos_label=1, drop_intermediate=False)
-            # AP는 기존 average_precision_score 정의를 유지한다.
+            # Retain the existing average_precision_score definition of AP.
             precision, recall, _ = precision_recall_curve(labels, probability, pos_label=1)
             models[name] = {"fpr": fpr.tolist(), "tpr": tpr.tolist(),
                             "recall": recall.tolist(), "precision": precision.tolist(),
@@ -295,7 +296,7 @@ def build_curves(completed):
                        "episodes": n, "eligible_episodes": eligible_n,
                        "eligible_patients": eligible_patients, "failures": int(y[active].sum()),
                        "failure_rate": float(y[active].mean()), "models": models})
-    # 그림 입력에는 식별자, 시각, 임계값, 환자별 예측 행을 포함하지 않는다.
+    # Figure inputs exclude identifiers, timestamps, thresholds, and patient-level prediction rows.
     return {"panels": panels}
 
 
@@ -332,7 +333,7 @@ def project_path(value, root, default):
 
 
 def check_destination(output, root, test_dir, overwrite):
-    # 기존 결과 폴더나 원자료 아래에는 그림도 쓰지 않는다.
+    # Do not write figures inside existing result or source-data directories.
     protected = (test_dir, root / "data", root / "src", root / "configs",
                  root / "outputs/stage3_validation_20261017",
                  root / "outputs/stage3_fusion_resumable_v1")
@@ -346,7 +347,7 @@ def check_destination(output, root, test_dir, overwrite):
 
 
 class _DiscardText(io.TextIOBase):
-    """기존 로더의 일반 출력을 보관하거나 전송하지 않는다."""
+    'Discard ordinary output from the existing loader without retaining or forwarding it.'
     def write(self, value):
         return len(value)
 
@@ -370,7 +371,7 @@ def run(args, *, loader=None, plotter=None):
     terminal = sys.stdout
 
     def progress(value):
-        # 기존 콜백의 고정된 진행 키만 표시한다. 원문은 출력하지 않는다.
+        # Show only the existing callback's fixed progress keys, never source text.
         allowed = {"stage", "folds", "episodes", "training", "inference", "tokenizer"}
         clean = {k: v for k, v in value.items() if k in allowed and type(v) in (str, int, bool)}
         clean["elapsed_seconds"] = round(time.monotonic() - started, 1)
@@ -381,8 +382,8 @@ def run(args, *, loader=None, plotter=None):
         from clinical_source import load_completed_test
         loader = load_completed_test
     print("[figure3] stage=LOAD_COMPLETED_TEST training=NOT_RUN inference=NOT_RUN", flush=True)
-    # 기존 signature 연결 확인을 위해 원래 입력을 읽지만 재추론·학습에는 사용하지 않는다.
-    # 일반 출력은 버리고 위의 고정된 집계 진행만 출력한다.
+    # Read original inputs only to verify existing signature bindings, not for training or inference.
+    # Discard ordinary output; emit only the fixed aggregate progress fields above.
     with contextlib.redirect_stdout(_DiscardText()), contextlib.redirect_stderr(_DiscardText()):
         completed = loader(root, test_dir, progress=progress)
     curves = build_curves(completed)
@@ -408,12 +409,12 @@ def run(args, *, loader=None, plotter=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="기존 Stage3 Test 예측으로 Figure 3 ROC·PR 작성 — 연구자 실행 전용")
+    parser = argparse.ArgumentParser(description='Create Figure 3 ROC/PR curves from stored Stage 3 test predictions; researcher-run only')
     parser.add_argument("--root", default=DEFAULT_ROOT)
-    parser.add_argument("--test-dir", default=None, help="완료된 test.json과 inference_state.pt가 있는 기존 폴더")
-    parser.add_argument("--output-dir", default=None, help="기본 outputs/jamia_figures")
-    parser.add_argument("--font-file", type=Path, help="Figure 2와 같은 Arial 등의 글꼴 파일")
-    parser.add_argument("--overwrite", action="store_true", help="동일 이름의 Figure 3 PDF·SVG·PNG만 교체")
+    parser.add_argument("--test-dir", default=None, help='Existing directory containing completed test.json and inference_state.pt')
+    parser.add_argument("--output-dir", default=None, help='Default: outputs/jamia_figures')
+    parser.add_argument("--font-file", type=Path, help='Font file, such as the Arial font used for Figure 2')
+    parser.add_argument("--overwrite", action="store_true", help='Replace only the Figure 3 PDF, SVG, and PNG with the same names')
     args = parser.parse_args(argv)
     try:
         run(args)

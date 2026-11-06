@@ -1,11 +1,12 @@
-"""Figure 5: 완료된 Stage3 Test 예측의 기존 보정곡선 집계를 재사용.
+"""Figure 5: reuse calibration aggregates from completed Stage 3 test predictions.
 
-연구자 서버 실행 전용. import 시 자료 접근 없음.
-기본 입력은 outputs/stage3_clinical_metrics_20261022/clinical_metrics.json.
-임상 POD별 기존 bin 좌표·CI·분모를 그대로 읽어 PDF/SVG/PNG만 저장한다.
-모델·환자별 예측·DB는 이 실행기에서 직접 읽지 않으며 재학습·추론·확률
-재보정·bootstrap 재계산·임계값 선택을 수행하지 않는다.
-Codex는 실제 자료에 실행하지 않고 소스 작성·정적/합성 검사만 수행한다.
+Researcher-run only; no data access on import. The default input is
+outputs/stage3_clinical_metrics_20261022/clinical_metrics.json. Preserve existing
+clinical-POD bin coordinates, CIs, and denominators and save PDF/SVG/PNG only.
+This runner does not directly read models, patient-level predictions, or the DB,
+and does not train, infer, recalibrate, recompute bootstrap estimates, or select
+thresholds. Codex only prepares source and static/synthetic checks, without
+executing this module on actual research material.
 """
 
 
@@ -41,7 +42,7 @@ def _calibration_rate(value, code):
 
 
 def validate_calibration_payload(payload):
-    """표시에 필요한 구조와 값만 검사한다. 집계 계산과 파일 I/O는 없다."""
+    'Validate only structures and values needed for display; no aggregate computation or file I/O.'
     if not isinstance(payload, Mapping):
         raise ValueError("CALIBRATION_PAYLOAD_INVALID")
     raw_panels = payload.get("panels")
@@ -75,7 +76,7 @@ def validate_calibration_payload(payload):
                 if not isinstance(status, str) or not status or not isinstance(ci_status, str) or not ci_status:
                     raise ValueError("CALIBRATION_STATUS_REQUIRED")
                 if status != "AVAILABLE":
-                    # 소규모·빈 구간의 수치를 표시하지 않고 선의 끊김만 남긴다.
+                    # Omit numbers for small or empty bins and retain only gaps in the line.
                     bins.append({"bin_index": index, "status": status, "ci_status": ci_status,
                                  "mean_predicted_probability": None, "observed_failure_rate": None,
                                  "ci_lower": None, "ci_upper": None})
@@ -88,7 +89,7 @@ def validate_calibration_payload(payload):
                     upper = _calibration_rate(item.get("ci_upper"), "CALIBRATION_CI_INVALID")
                     if lower > upper:
                         raise ValueError("CALIBRATION_CI_ORDER_INVALID")
-                # percentile CI가 점추정을 포함하지 않을 수 있어 포함 조건은 추가하지 않는다.
+                # Percentile CIs need not contain the point estimate; do not require containment.
                 bins.append({"bin_index": index, "status": status, "ci_status": ci_status,
                              "mean_predicted_probability": x, "observed_failure_rate": y,
                              "ci_lower": lower, "ci_upper": upper})
@@ -98,12 +99,13 @@ def validate_calibration_payload(payload):
 
 
 def plot_figure5(payload, outdir, font_family="Arial", synthetic=False):
-    """세 임상 POD 보정곡선을 PDF·SVG·400 dpi PNG로 저장하고 경로 dict를 반환한다.
+    """Save three clinical-POD calibration plots as PDF, SVG, and 400-dpi PNG.
 
-    소규모·빈 구간 및 빠진 bin_index 위치는 선을 끊고 점을 생략한다.
-    CI가 없는 유효 구간은 점추정만 유지한다. percentile CI는 절대 좌표의
-    수직선과 cap으로 표시하여 점추정이 구간 밖에 있어도 음수 yerr를 만들지 않는다.
-    설명·통계·코호트 문구는 원고의 Figure legend에 두고 그림에는 반복하지 않는다.
+    Return a dict of paths. Small/empty bins and missing bin_index positions break
+    lines and omit points. Keep point estimates for valid bins without CIs.
+    Draw percentile CIs using absolute vertical coordinates and caps, avoiding
+    negative yerr when an estimate lies outside its interval. Place explanations,
+    statistics, and cohort text in the manuscript legend rather than the figure.
     """
     data = validate_calibration_payload(payload)
     if not isinstance(font_family, str) or not font_family.strip():
@@ -169,7 +171,7 @@ def plot_figure5(payload, outdir, font_family="Arial", synthetic=False):
                     for item in panel["models"][name]:
                         index = item["bin_index"]
                         if previous_index is not None and index != previous_index + 1:
-                            # 입력 목록에서 빠진 구간도 선으로 연결하지 않는다.
+                            # Do not connect across bins absent from the input list.
                             points_x.append(np.nan)
                             points_y.append(np.nan)
                         previous_index = index
@@ -221,14 +223,14 @@ import os
 import re
 import tempfile
 
-DEFAULT_ROOT = str(Path(__file__).resolve().parents[1])
+DEFAULT_ROOT = str(Path(__file__).resolve().parents[2])
 FIGURE5_STEM = "Figure5_calibration_clinical_POD"
 FIGURE5_MODELS = ("structured_gru", "nursing_transformer", "late_logistic")
 FIGURE5_PANELS = (("DG_PPG", 2), ("TG_PG", 3), ("TG_PG", 4))
 
 
 class Figure5Error(ValueError):
-    """환자 값이나 입력 내용을 노출하지 않는 고정 오류 코드."""
+    'Fixed error codes without patient values or input contents.'
 
 
 def need(condition, code):
@@ -248,7 +250,7 @@ def probability(value):
 
 
 def extract_calibration(report):
-    """기존 clinical_metrics.build_report 계약의 집계만 복사한다. 계산/I/O 없음."""
+    'Copy only aggregates from the existing clinical_metrics.build_report contract; no computation or I/O.'
     need(isinstance(report, dict), "CLINICAL_REPORT_INVALID")
     need(report.get("status") == "STAGE3_CLINICAL_METRICS_COMPLETE"
          and report.get("population") == "2026_0101_0731_temporal_test"
@@ -436,12 +438,12 @@ def run(args, *, report_loader=None, plotter=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="기존 Stage3 보정곡선 집계로 Figure 5 작성 — 연구자 실행 전용")
+    parser = argparse.ArgumentParser(description='Create Figure 5 from existing Stage 3 calibration aggregates; researcher-run only')
     parser.add_argument("--root", default=DEFAULT_ROOT)
-    parser.add_argument("--report", default=None, help="기존 clinical_metrics.json 경로. 기존 예측의 구간별 집계를 재사용")
-    parser.add_argument("--output-dir", default=None, help="기본 outputs/jamia_figures")
-    parser.add_argument("--font-file", type=Path, help="Figure 1–4와 같은 글꼴 파일")
-    parser.add_argument("--overwrite", action="store_true", help="동일 이름의 Figure 5 그림 3개만 교체")
+    parser.add_argument("--report", default=None, help='Existing clinical_metrics.json; reuse bin aggregates from stored predictions')
+    parser.add_argument("--output-dir", default=None, help='Default: outputs/jamia_figures')
+    parser.add_argument("--font-file", type=Path, help='Font file matching Figures 1-4')
+    parser.add_argument("--overwrite", action="store_true", help='Replace only the three Figure 5 files with the same names')
     args = parser.parse_args(argv)
     try:
         run(args)

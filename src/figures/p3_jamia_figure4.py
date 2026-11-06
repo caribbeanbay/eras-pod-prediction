@@ -1,13 +1,12 @@
-"""Figure 4: 기존 Stage3 Test 예측으로 핵심 POD의 혼동행렬 작성.
+"""Figure 4: clinical-POD confusion matrices from stored Stage 3 test predictions.
 
-연구자 서버 실행 전용. import 시 파일/자료 접근 없음.
-Validation 전용 단계에서 모델별·임상 POD별 Youden 임계값 9개를 저장한다.
-Test 적용 단계는 고정 JSON만 사용하며 임계값을 재선택하지 않는다.
-기존 수동 공통 임계값 CLI도 유지한다.
-clinical_source의 기존 입력 연결과 5개 fold 평균, clinical_metrics의 실패 양성
-및 p>=threshold 규칙을 재사용한다. 연구자 실행 시 기존 입력자료를 읽어
-저장 예측과의 연결을 확인하지만 새 학습/추론/보정은 실행하지 않는다.
-PDF/SVG/PNG와 환자정보 없는 집계만 출력한다.
+Researcher-run only; no file or data access on import. A validation-only stage
+stores nine model/landmark-specific Youden thresholds. The test stage applies
+the locked JSON without reselection. The manual common-threshold CLI is retained.
+Reuse clinical_source input binding and five-fold averaging, and clinical_metrics
+failure-positive and p>=threshold rules. Researcher execution reads existing
+inputs to bind stored predictions, without training, inference, or calibration.
+Outputs are PDF/SVG/PNG and aggregates without patient identifiers.
 """
 
 
@@ -49,7 +48,7 @@ def _figure4_rate(value, code, *, missing=False):
 
 
 def validate_confusion_payload(payload):
-    """혼동행렬 합계·행 분모·공통 평가 대상을 검사한다. 입력 변경과 I/O 없음."""
+    'Validate confusion totals, row denominators, and common evaluation populations without mutation or I/O.'
     if not isinstance(payload, Mapping):
         raise ValueError("CONFUSION_PAYLOAD_INVALID")
     role = payload.get("threshold_role")
@@ -118,15 +117,15 @@ def validate_confusion_payload(payload):
 
 
 def plot_figure4(payload, outdir, font_family="Arial", synthetic=False):
-    """9개 혼동행렬을 PDF·SVG·400 dpi PNG로 저장하고 경로 dict를 반환한다.
+    """Save nine confusion matrices as PDF, SVG, and 400-dpi PNG; return their paths.
 
-    행은 실제 결과(성공/실패), 열은 예측 결과(성공/실패)이며 셀 배열은
-    [[TN, FP], [FN, TP]]이다. 셀은 수술건수와 실제 결과 행의 분모로 계산한
-    백분율을 표시한다. 색은 공통 Blues 색조, 강도는 모든 패널에서 0~100% 공통.
-    임계값은 패널에 간략하게 표시하며 선정 방법·분모·분석 설명은 논문
-    Figure legend에서 기술한다. 임계값 계산·선택을 하지 않으며 수치의
-    반올림은 그림 표시 문자열에만 적용한다.
-    synthetic=True이면 demo 파일명과 합성 워터마크를 강제한다.
+    Rows are observed success/failure and columns are predicted success/failure;
+    each matrix is [[TN, FP], [FN, TP]]. Cells show episode counts and percentages
+    within each observed-outcome row. All panels use Blues and one 0-100% scale.
+    Show concise thresholds in panels; explain selection, denominators, and
+    analysis in the manuscript legend. Do not calculate or select thresholds.
+    Round values only in display strings. synthetic=True enforces demo filenames
+    and a synthetic-data watermark.
     """
     data = validate_confusion_payload(payload)
     if not isinstance(font_family, str) or not font_family.strip():
@@ -178,7 +177,7 @@ def plot_figure4(payload, outdir, font_family="Arial", synthetic=False):
                 matrix = np.array([[panel["tn"], panel["fp"]], [panel["fn"], panel["tp"]]], dtype=int)
                 normalized = matrix / matrix.sum(axis=1, keepdims=True)
                 cmap = plt.get_cmap("Blues")
-                # 네 셀을 벡터로 보존한다. 행 순서·정규화·공통 색척도는 그대로다.
+                # Preserve the four cells as vectors, with the same row order, normalization, and color scale.
                 edges = np.array([-.5, .5, 1.5])
                 ax.pcolormesh(edges, edges, normalized, cmap=cmap, vmin=0, vmax=1,
                               shading="flat", rasterized=False, antialiased=False)
@@ -202,7 +201,7 @@ def plot_figure4(payload, outdir, font_family="Arial", synthetic=False):
                     for predicted in range(2):
                         value = normalized[actual, predicted]
                         color = cmap(value)
-                        # sRGB를 선형화한 상대휘도로 검정/흰색 중 대비가 높은 쪽을 쓴다.
+                        # Linearize sRGB to relative luminance and choose the higher-contrast black or white text.
                         rgb_linear = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
                                       for c in color[:3]]
                         luminance = sum(c * weight for c, weight in zip(rgb_linear, (.2126, .7152, .0722)))
@@ -239,7 +238,7 @@ FIGURE4_VALIDATION_MODELS = ("structured_gru", "nursing_transformer", "late_logi
 
 
 class Figure4ValidationSourceError(ValueError):
-    """환자정보 대신 고정 오류 코드만 노출한다."""
+    'Expose fixed error codes rather than patient information.'
 
 
 def _vrequire(condition, code):
@@ -262,7 +261,7 @@ def _validation_selected_epochs(value):
 
 
 def validate_completed_validation_contract(report, state):
-    """메모리의 보고서/상태 계약만 확인하는 순수 함수."""
+    'Validate only in-memory report/state contracts without I/O.'
     _vrequire(isinstance(report, dict), "VALIDATION_REPORT_INVALID")
     _vrequire(report.get("status") == "STAGE3_TEMPORAL_VALIDATION_COMPLETE",
               "VALIDATION_NOT_COMPLETE")
@@ -325,12 +324,13 @@ def _read_completed_validation_report(path):
 def load_completed_validation(root, validation_dir, *, progress=None,
                               report_loader=None, state_loader=None, input_loader=None,
                               signature=None, probability_mean=None):
-    """기존 Validation 저장 확률과 같은 episode/정답만 연결한다.
+    """Bind stored validation probabilities to the original episodes and outcomes.
 
-    실제 I/O는 연구자가 호출할 때만 발생한다. 합성 검사에서는 모든 I/O를
-    주입할 수 있다. 기존 load_validation_inputs는 root 인수가 없으며 원래
-    strict.PROJECT_ROOT와 config 경로를 사용하므로 임의 경로 재작성은 없다.
-    원문·Registry는 결속 확인 후 반환하지 않는다.
+    Actual I/O occurs only when the researcher calls this function; synthetic
+    checks can inject all I/O. Existing load_validation_inputs has no root
+    argument and uses strict.PROJECT_ROOT and original config paths, so paths
+    are not arbitrarily rewritten. Source text and Registry data are not returned
+    after input-binding verification.
     """
     import numpy as np
     root, validation_dir = Path(root), Path(validation_dir)
@@ -344,7 +344,7 @@ def load_completed_validation(root, validation_dir, *, progress=None,
     if probability_mean is None:
         from p3_stage3_validate_ensemble import equal_probability_mean
         probability_mean = equal_probability_mean
-    # 기존 함수가 fold별 확률 shape/유한값/동일 마스크와 동일 가중 평균을 확인한다.
+    # Existing functions verify fold shapes, finite probabilities, common masks, and equal averaging.
     predictions = probability_mean(state["fold_predictions"])
     _vrequire(isinstance(predictions, dict) and set(predictions) == set(FIGURE4_VALIDATION_MODELS),
               "VALIDATION_COMPARISON_SET_CHANGED")
@@ -369,7 +369,7 @@ def load_completed_validation(root, validation_dir, *, progress=None,
     _vrequire(canonical.shape == (count,) and np.isin(canonical, [0, 1]).all(),
               "VALIDATION_CANONICAL_LABEL_INVALID")
     labels = 1 - canonical.astype(np.int64)
-    # 기존 임상 집계 계약으로 키 중복, 모델별 공통 POD 마스크와 군별 cutoff를 대조한다.
+    # Reuse the clinical aggregate contract to check duplicate keys, common POD masks, and group cutoffs.
     from clinical_metrics import _validate
     _validate(episodes, labels, predictions)
     result = SimpleNamespace(
@@ -398,7 +398,7 @@ YOUDEN_TIE_RULE = "max_sensitivity_then_lowest_threshold"
 
 
 class Figure4YoudenError(ValueError):
-    """고정 오류 코드만 반환한다."""
+    'Return fixed error codes only.'
 
 
 def youden_need(condition, code):
@@ -412,7 +412,7 @@ def _json_digest(value):
 
 
 def ensemble_signature(training_binding, selected_epochs):
-    """검증/검사 예측의 기존 Train 설정·입력/소스 binding 및 선택 epoch를 비교한다."""
+    'Compare validation/test training settings, input/source bindings, and selected epochs.'
     youden_need(isinstance(training_binding, dict) and training_binding.get("schema") == "stage3_run_v1"
                 and training_binding.get("folds") == list(range(5)), "ENSEMBLE_TRAINING_BINDING_INVALID")
     youden_need(isinstance(selected_epochs, list) and len(selected_epochs) == 5
@@ -425,12 +425,13 @@ def ensemble_signature(training_binding, selected_epochs):
 
 
 def select_youden(y, probabilities):
-    """모든 관측 확률의 >= 기준을 검사한다. 점수 계산/동점 비교는 정수식이다.
+    """Evaluate >= thresholds at every observed probability using integer comparisons.
 
-    J=TP/P-FP/N. J의 공통 분모 P*N을 제거한 정수 TP*N-FP*P로 비교하여
-    부동소수점 동점 오차를 피한다. 최대 J가 같으면 민감도 높은 순, 낮은 임계값 순.
-    관측된 최소 확률은 전체양성(J=0)을 포함한다. 전체음성 ROC 원점(J=0)은
-    이 동점 규칙에서 전체양성을 이길 수 없으므로 무한대 sentinel을 저장하지 않는다.
+    J=TP/P-FP/N. Remove the common denominator P*N and compare TP*N-FP*P to
+    avoid floating-point tie errors. Break ties by higher sensitivity, then lower
+    threshold. The minimum observed probability includes the all-positive case
+    (J=0). The all-negative ROC origin (J=0) cannot beat that case under this tie
+    rule, so an infinite sentinel is not stored.
     """
     import numpy as np
     y = np.asarray(y)
@@ -460,7 +461,7 @@ def select_youden(y, probabilities):
 
 
 def select_validation_lock(completed):
-    """Validation 객체만 받아 9개 기준을 계산한다. Test 객체는 즉시 거절한다."""
+    'Compute nine thresholds from validation objects only; reject test objects immediately.'
     import numpy as np
     from clinical_metrics import _validate, _existing_row, MINIMUM_PATIENTS
     report = completed.existing_report
@@ -498,7 +499,7 @@ def select_validation_lock(completed):
 
 
 def validate_threshold_lock(lock):
-    """메모리의 고정 파일 계약과 일관성을 검사하고 9개 기준 조회표를 반환한다."""
+    'Validate the in-memory locked-file contract and return a nine-threshold lookup.'
     youden_need(isinstance(lock, dict) and lock.get("schema") == YOUDEN_SCHEMA
                 and lock.get("status") == "VALIDATION_THRESHOLDS_LOCKED", "THRESHOLD_LOCK_SCHEMA_INVALID")
     youden_need(lock.get("selection_population") == VALIDATION_POPULATION
@@ -558,12 +559,12 @@ import sys
 import tempfile
 import time
 
-DEFAULT_ROOT = str(Path(__file__).resolve().parents[1])
+DEFAULT_ROOT = str(Path(__file__).resolve().parents[2])
 FIGURE4_STEM = "Figure4_confusion_clinical_POD"
 
 
 class Figure4Error(ValueError):
-    """환자정보를 포함하지 않는 고정 오류 코드."""
+    'Fixed error codes without patient information.'
 
 
 def need(condition, code):
@@ -579,10 +580,11 @@ def validate_threshold(threshold, role):
 
 
 def build_confusions(completed, threshold=None, threshold_role=None, *, threshold_lock=None):
-    """기존 operating_metrics와 공통 POD 마스크로 9개 혼동행렬을 계산한다.
+    """Compute nine confusion matrices with existing operating_metrics and common POD masks.
 
-    임계값은 호출자가 제공한다. Test에서 탐색/최적화하거나 자동 조정하지 않는다.
-    실제 자료 I/O 없이 메모리 입력만 처리하며 원본 배열을 변경하지 않는다.
+    The caller supplies thresholds. Never search, optimize, or automatically
+    adjust thresholds on test. Operate only on in-memory inputs without actual
+    data I/O or modification of the original arrays.
     """
     import numpy as np
     from clinical_metrics import _validate, _existing_row, operating_metrics, MINIMUM_PATIENTS
@@ -606,7 +608,7 @@ def build_confusions(completed, threshold=None, threshold_role=None, *, threshol
             n, eligible_n = int(active.sum()), int(eligible.sum())
             n_patients, eligible_patients = len(set(patients[active])), len(set(patients[eligible]))
             support = [len(set(patients[active & (y == label)])) for label in (0, 1)]
-            # 기존 지표 코드의 환자 단위 표시 기준을 그대로 적용한다.
+            # Apply the existing metrics code's patient-count release rules unchanged.
             need(min(support) >= MINIMUM_PATIENTS, "EXISTING_CLASS_SUPPORT_RULE_NOT_MET")
             row = _existing_row(report, name, group, pod)
             need(row.get("status") == "AVAILABLE", "EXISTING_POD_RESULT_NOT_AVAILABLE")
@@ -668,7 +670,7 @@ def read_threshold_lock(path):
 
 
 def write_threshold_lock(path, lock):
-    """완성된 JSON을 원자적으로 새 이름에 연결하며 기존 고정 파일을 덮어쓰지 않는다."""
+    'Atomically link a completed JSON to a new name without overwriting an existing lock file.'
     validate_threshold_lock(lock)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = None
@@ -680,7 +682,7 @@ def write_threshold_lock(path, lock):
             file.write("\n")
             file.flush()
             os.fsync(file.fileno())
-        # link는 목적지가 이미 있으면 실패하므로 경합 중에도 기존 lock을 보존한다.
+        # link fails if the destination exists, preserving the existing lock even in a race.
         os.link(temporary, path)
     except FileExistsError:
         raise Figure4Error("THRESHOLD_LOCK_EXISTS_USE_APPLY") from None
@@ -691,7 +693,7 @@ def write_threshold_lock(path, lock):
 
 def load_test_for_youden(root, test_dir, *, expected_signature, progress=None,
                          completed_loader=None, state_loader=None):
-    """기존 Test 연결 함수에 같은 앙상블 binding 검사만 추가한다."""
+    'Add only the same ensemble-binding check to the existing test-input binding function.'
     if completed_loader is None:
         from clinical_source import load_completed_test
         completed_loader = load_completed_test
@@ -722,7 +724,7 @@ def run(args, *, loader=None, plotter=None, validation_loader=None, test_loader=
         need(args.threshold is None and args.threshold_role is None, "MANUAL_AND_LOCKED_THRESHOLDS_CONFLICT")
     else:
         validate_threshold(args.threshold, args.threshold_role)
-    # Figure 3의 경로·글꼴·출력 차단 도구를 그대로 재사용한다(import I/O 없음).
+    # Reuse Figure 3 path, font, and output-suppression helpers; importing them performs no I/O.
     from p3_jamia_figure3 import resolve_font, project_path, set_code_paths, _DiscardText
     root = Path(args.root).resolve()
     test_dir = project_path(args.test_dir, root, "outputs/stage3_test_20261017")
@@ -816,20 +818,20 @@ def run(args, *, loader=None, plotter=None, validation_loader=None, test_loader=
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="기존 Stage3 Test 예측으로 Figure 4 혼동행렬 작성 — 연구자 실행 전용")
+    parser = argparse.ArgumentParser(description='Create Figure 4 confusion matrices from stored Stage 3 test predictions; researcher-run only')
     parser.add_argument("--root", default=DEFAULT_ROOT)
     parser.add_argument("--test-dir", default=None)
-    parser.add_argument("--validation-dir", default=None, help="완료된 Validation 보고서와 저장 예측 폴더")
-    parser.add_argument("--output-dir", default=None, help="기본 outputs/jamia_figures")
+    parser.add_argument("--validation-dir", default=None, help='Existing directory containing the completed validation report and stored predictions')
+    parser.add_argument("--output-dir", default=None, help='Default: outputs/jamia_figures')
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--select-validation-thresholds", action="store_true", help="Validation에서 9개 Youden 임계값을 선택해 새 고정 JSON 저장")
-    mode.add_argument("--apply-validation-thresholds", action="store_true", help="고정 JSON을 그대로 Test에 적용하여 그림 생성")
-    mode.add_argument("--threshold", type=float, help="기존 수동 공통 임계값 방식")
-    parser.add_argument("--thresholds-file", default=None, help="기본 outputs/jamia_figures/Figure4_youden_thresholds_validation.json")
+    mode.add_argument("--select-validation-thresholds", action="store_true", help='Select nine Youden thresholds in validation and save a new locked JSON')
+    mode.add_argument("--apply-validation-thresholds", action="store_true", help='Apply the locked JSON to test without reselection and create the figure')
+    mode.add_argument("--threshold", type=float, help='Existing manual common-threshold mode')
+    parser.add_argument("--thresholds-file", default=None, help='Default: outputs/jamia_figures/Figure4_youden_thresholds_validation.json')
     parser.add_argument("--threshold-role", choices=("exploratory", "previously_fixed"),
-                        help="현재 추가하는 탐색적 기준은 exploratory. previously_fixed는 기존 확정 근거가 있을 때만 사용")
-    parser.add_argument("--font-file", type=Path, help="Figure 1·2·3과 같은 글꼴 파일")
-    parser.add_argument("--overwrite", action="store_true", help="동일 이름의 Figure 4 그림 3개만 교체")
+                        help='Use exploratory for newly added exploratory thresholds; previously_fixed requires existing documented justification')
+    parser.add_argument("--font-file", type=Path, help='Font file matching Figures 1-3')
+    parser.add_argument("--overwrite", action="store_true", help='Replace only the three Figure 4 files with the same names')
     args = parser.parse_args(argv)
     try:
         run(args)

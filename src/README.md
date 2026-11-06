@@ -16,7 +16,7 @@ The launcher routes to the existing implementation; it does not define a new mod
 
 ## Workflow entry points
 
-The ten entry points below are the main places to start. Existing direct paths remain available.
+The ten entry points below are the main places to start. Figure generators are grouped under `figures/`; training, evaluation, metrics, and XAI entry points retain their original paths.
 
 | Launcher workflow | Existing entry point | Purpose |
 |---|---|---|
@@ -24,11 +24,11 @@ The ten entry points below are the main places to start. Existing direct paths r
 | `validation` | [stage3_validation_20261017/run.py](stage3_validation_20261017/run.py) | Temporal validation with the saved five-fold ensemble |
 | `test` | [stage3_test_20261017/run.py](stage3_test_20261017/run.py) | Temporal test evaluation with the same frozen ensemble |
 | `metrics` | [stage3_clinical_metrics_20261022/run.py](stage3_clinical_metrics_20261022/run.py) | Additional clinical-landmark metrics from existing predictions |
-| `figure1` | [p3_jamia_figure1.py](p3_jamia_figure1.py) | Study and model framework schematic |
-| `figure2` | [p3_jamia_figure2.py](p3_jamia_figure2.py) | Performance trajectories across postoperative days |
-| `figure3` | [p3_jamia_figure3.py](p3_jamia_figure3.py) | ROC and precision-recall curves at clinical landmarks |
-| `figure4` | [p3_jamia_figure4.py](p3_jamia_figure4.py) | Test confusion matrices using validation-selected Youden thresholds |
-| `figure5` | [p3_jamia_figure5.py](p3_jamia_figure5.py) | Calibration curves at clinical landmarks |
+| `figure1` | [figures/p3_jamia_figure1.py](figures/p3_jamia_figure1.py) | Study and model framework schematic |
+| `figure2` | [figures/p3_jamia_figure2.py](figures/p3_jamia_figure2.py) | Performance trajectories across postoperative days |
+| `figure3` | [figures/p3_jamia_figure3.py](figures/p3_jamia_figure3.py) | ROC and precision-recall curves at clinical landmarks |
+| `figure4` | [figures/p3_jamia_figure4.py](figures/p3_jamia_figure4.py) | Test confusion matrices using validation-selected Youden thresholds |
+| `figure5` | [figures/p3_jamia_figure5.py](figures/p3_jamia_figure5.py) | Calibration curves at clinical landmarks |
 | `xai` | [stage3_xai_20261026/run.py](stage3_xai_20261026/run.py) | Input-occlusion sensitivity analysis with the frozen ensemble |
 
 The clinically prioritized landmarks are DG/PPG postoperative day (POD) 2 and TG/PG POD 3 and 4. DG/PPG comprises distal and pylorus-preserving gastrectomy; TG/PG comprises total and proximal gastrectomy. The positive outcome is ERAS failure. Full command arguments, cohort contracts, and the distinction between synthetic examples and actual research execution are described in the [research workflow](../docs/RESEARCH_WORKFLOW.md).
@@ -120,10 +120,14 @@ These foundational modules remain dependencies of the current frozen-cohort load
 | [p2_finalize_canonical.py](p2_finalize_canonical.py) | Canonical episode-artifact finalization and verification helpers |
 | [p2_finalize_nested_folds.py](p2_finalize_nested_folds.py) | Existing nested-fold assignment and verification contracts |
 
-## Why the original names and locations are retained
+## Why bound implementation names and locations are retained
 
 The static dependency review found that all 55 Python files in this directory were reachable from the ten main entry points through imports, including literal dynamic imports. This is a conservative file-level dependency result: it does not mean every function runs, every model is trained, or every historical CLI is independently usable.
 
-The checkpoint binding includes source filenames and source bytes, and several modules resolve configuration/input roots from their file locations. Moving files, renaming modules, or editing even comments in bound source files can therefore change source identity or path resolution. This organization update adds navigation and a launcher while preserving the existing implementation files, their names, and their relative locations.
+The checkpoint binding includes source filenames and source bytes, and several modules resolve configuration/input roots from their file locations. Moving files, renaming modules, or editing even comments in bound source files can therefore change source identity or path resolution. The 50 non-figure Python files and all four TOML configurations therefore retain their existing contents and locations. The five figure generators are not part of the recorded training/validation/test source signatures; they are grouped under `figures/`, with their package-root defaults adjusted to preserve the same root. The launcher hides this plotting-path change from workflow commands.
 
 Do not delete a file solely because its name contains an older date, `smoke`, or an earlier stage. A deeper refactor would need a separate code version and researcher-run verification against the original checkpoints and predictions. Static source checks and synthetic tests do not establish real-data checkpoint or prediction equivalence.
+
+## Language of source files
+
+Examples, source-management tools, and figure-generator explanations use English. Bound research files retain historical comments and docstrings because even a comment-only edit changes their source bytes. Korean registry/database field names are input schema keys, not prose to translate. Changing those keys would change extraction or preprocessing behavior. A fully translated or repackaged training implementation must be a separate code version and undergo researcher-run binding and prediction verification before replacing the preserved source.

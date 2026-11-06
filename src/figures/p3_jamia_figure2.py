@@ -1,8 +1,8 @@
-"""연구자 실행용 Figure 2 집계 출력. import 시 파일 접근 없음.
+"""Researcher-run Figure 2 aggregate export and plotting; no file access on import.
 
-기존 Stage3 Test 집계 JSON의 허용된 숫자 필드만 읽어 출력한다.
-DB, 환자별 예측, 모델, 학습 코드를 열거나 실행하지 않는다.
-Codex는 실제 결과에 이 코드를 실행하지 않는다.
+Read only allowlisted numeric fields from the completed Stage 3 test aggregate JSON.
+Do not open databases, patient-level predictions, models, or training code.
+Codex must not execute this module on actual research results.
 """
 from __future__ import annotations
 import argparse
@@ -138,22 +138,22 @@ COUNT_FIELDS = (
 
 
 def _number_or_missing(value, field):
-    """결측·NaN은 허용하되 유한한 지표는 0~1 범위인지 확인한다."""
+    'Allow missing values and NaN; require finite metrics to be within [0, 1].'
     if value is None:
         return None
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{field}: 숫자 또는 null이 필요합니다.")
+        raise ValueError(f"{field}: a number or null is required.")
     if math.isnan(float(value)):
         return None
     if not math.isfinite(float(value)) or not 0 <= float(value) <= 1:
-        raise ValueError(f"{field}: 유한한 0~1 값이 필요합니다.")
+        raise ValueError(f"{field}: a finite value in [0, 1] is required.")
     return float(value)
 
 
 def _validate_payload(payload):
-    """집계 구조·비교군 분모·POD 범위만 확인한다. 외부 자료 접근 없음."""
+    'Validate aggregate structure, comparison denominators, and POD range without external I/O.'
     if not isinstance(payload, dict):
-        raise ValueError("payload는 dict여야 합니다.")
+        raise ValueError('payload must be a dict.')
     expected_meta = {
         "schema": "eras_figure2_aggregate_v1",
         "population": "2026_0101_0731_temporal_test",
@@ -161,10 +161,10 @@ def _validate_payload(payload):
     }
     for key, expected in expected_meta.items():
         if payload.get(key) != expected:
-            raise ValueError(f"{key}: Figure 2에 정한 평가군·스키마와 다릅니다.")
+            raise ValueError(f"{key}: the population or schema does not match the Figure 2 contract.")
     rows = payload.get("rows")
     if not isinstance(rows, list):
-        raise ValueError("rows는 list여야 합니다.")
+        raise ValueError('rows must be a list.')
     expected_keys = {
         (model, group, pod)
         for model in MODELS
@@ -174,86 +174,87 @@ def _validate_payload(payload):
     indexed = {}
     for row in rows:
         if not isinstance(row, dict):
-            raise ValueError("각 집계 행은 dict여야 합니다.")
+            raise ValueError('Each aggregate row must be a dict.')
         model, group, pod = row.get("model"), row.get("group"), row.get("pod")
         if not isinstance(model, str) or model not in MODELS:
-            raise ValueError("허용한 세 모델 중 하나의 model 값이 필요합니다.")
+            raise ValueError('model must identify one of the three allowed models.')
         if not isinstance(group, str) or group not in GROUP_CUTOFFS:
-            raise ValueError("DG_PPG 또는 TG_PG의 group 값이 필요합니다.")
+            raise ValueError('group must be DG_PPG or TG_PG.')
         if isinstance(pod, bool) or not isinstance(pod, int):
-            raise ValueError("POD는 정수여야 합니다.")
+            raise ValueError('POD must be an integer.')
         key = (model, group, pod)
         if key not in expected_keys:
-            raise ValueError("허용한 모델·수술군·POD 범위를 벗어난 행입니다.")
+            raise ValueError('A row is outside the permitted model, surgical-group, or POD range.')
         if key in indexed:
-            raise ValueError("같은 모델·수술군·POD의 중복 집계가 있습니다.")
+            raise ValueError('Duplicate aggregate for the same model, surgical group, and POD.')
         status = row.get("status")
         if not isinstance(status, str) or not status.strip():
-            raise ValueError("행의 status가 필요합니다.")
+            raise ValueError('Each row requires a status.')
         counts = {}
         for field in COUNT_FIELDS:
             value = row.get(field)
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                raise ValueError(f"{field}: 0 이상의 정수가 필요합니다.")
+                raise ValueError(f"{field}: a nonnegative integer is required.")
             counts[field] = value
         if counts["scored_episodes"] > counts["eligible_episodes"]:
-            raise ValueError("평가 수술건수가 대상 수술건수를 초과합니다.")
+            raise ValueError('Evaluated episodes exceed eligible episodes.')
         if counts["scored_patients"] > counts["eligible_patients"]:
-            raise ValueError("평가 환자수가 대상 환자수를 초과합니다.")
+            raise ValueError('Evaluated patients exceed eligible patients.')
         if counts["scored_patients"] > counts["scored_episodes"]:
-            raise ValueError("평가 환자수가 평가 수술건수를 초과합니다.")
+            raise ValueError('Evaluated patients exceed evaluated episodes.')
         if counts["eligible_patients"] > counts["eligible_episodes"]:
-            raise ValueError("대상 환자수가 대상 수술건수를 초과합니다.")
+            raise ValueError('Eligible patients exceed eligible episodes.')
         metrics = {}
         for metric in ("auroc", "ap"):
             item = row.get(metric)
             if not isinstance(item, dict):
-                raise ValueError(f"{metric}: 점추정·CI 정보가 필요합니다.")
+                raise ValueError(f"{metric}: point-estimate and CI information are required.")
             ci_status = item.get("ci_status")
             if not isinstance(ci_status, str) or not ci_status.strip():
-                raise ValueError(f"{metric}: ci_status가 필요합니다.")
+                raise ValueError(f"{metric}: ci_status is required.")
             values = {
                 field: _number_or_missing(item.get(field), metric + "." + field)
                 for field in ("point", "lower", "upper")
             }
             lower, upper = values["lower"], values["upper"]
             if lower is not None and upper is not None and lower > upper:
-                raise ValueError(f"{metric}: CI 하한이 상한보다 큽니다.")
+                raise ValueError(f"{metric}: the lower CI bound exceeds the upper bound.")
             if ci_status == "ESTIMATED" and (
                 values["point"] is None or lower is None or upper is None
             ):
-                raise ValueError(f"{metric}: ESTIMATED CI에 필요한 값이 없습니다.")
+                raise ValueError(f"{metric}: required values for an ESTIMATED CI are missing.")
             if counts["scored_patients"] == 0 and values["point"] is not None:
-                raise ValueError("평가 환자가 0명인 행에 지표가 있습니다.")
+                raise ValueError('A row with zero evaluated patients contains a metric.')
             values["ci_status"] = ci_status
             metrics[metric] = values
         indexed[key] = {"status": status, **counts, **metrics}
     if set(indexed) != expected_keys:
-        raise ValueError("3개 모델의 DG/PPG POD0~4 및 TG/PG POD0~6 총 36행이 필요합니다.")
+        raise ValueError('Require 36 rows: three models at DG/PPG POD0-4 and TG/PG POD0-6.')
     for group in GROUP_CUTOFFS:
         for pod in range(GROUP_CUTOFFS[group] + 1):
             reference = indexed[(MODELS[0], group, pod)]
             for model in MODELS[1:]:
                 candidate = indexed[(model, group, pod)]
                 if any(candidate[field] != reference[field] for field in COUNT_FIELDS):
-                    raise ValueError("같은 수술군·POD에서 비교 모델의 평가·대상 분모가 다릅니다.")
+                    raise ValueError('Comparison models have different evaluated or eligible denominators at the same group/POD.')
     return indexed
 
 
 def plot_figure2(payload, outdir, synthetic=False, font_family="Arial"):
-    """명시적으로 전달한 집계만 사용하여 PDF·SVG·400 dpi PNG를 저장한다.
+    """Save PDF, SVG, and 400-dpi PNG from explicitly supplied aggregates only.
 
-    반환값은 저장한 파일 경로 dict이다. suppressed 행 또는 결측 지점은 선과
-    신뢰구간을 끊는다. synthetic=True이면 demo 파일명과 워터마크를 강제한다.
-    환자별 자료·원본 결과 파일을 읽는 기능과 입력 경로 기본값은 없다.
+    Return a dict of saved file paths. Suppressed rows and missing points break
+    lines and confidence bands. synthetic=True enforces demo filenames and a
+    synthetic-data watermark. This function has no patient-data/result-file
+    reader and no default input path.
     """
     if not isinstance(synthetic, bool):
-        raise ValueError("synthetic은 bool이어야 합니다.")
+        raise ValueError('synthetic must be a bool.')
     if outdir is None or not str(outdir).strip():
-        raise ValueError("명시적인 그림 출력 디렉터리가 필요합니다.")
+        raise ValueError('An explicit figure output directory is required.')
     indexed = _validate_payload(payload)
 
-    # 그래프를 실제로 요청한 시점에만 의존성을 불러온다.
+    # Load plotting dependencies only when a plot is requested.
     import matplotlib
     matplotlib.use("Agg", force=True)
     import matplotlib.pyplot as plt
@@ -280,15 +281,15 @@ def plot_figure2(payload, outdir, synthetic=False, font_family="Arial"):
         "svg.fonttype": "path",
         "savefig.facecolor": "white",
     }
-    # 설명은 원고의 Figure legend로 옮기고 그래프·모델 범례만 남긴다.
-    # POD별 분모가 달라 별도 N행이 필요한 경우에만 하단 공간을 확보한다.
+    # Keep explanations in the manuscript legend; retain plots and model keys here.
+    # Reserve space below only if changing POD denominators require a separate N row.
     varying_counts = any(
         len({indexed[(MODELS[0], group, pod)]["scored_patients"]
              for pod in range(GROUP_CUTOFFS[group] + 1)}) > 1
         for group in GROUP_CUTOFFS
     )
     with plt.rc_context(settings):
-        # seaborn은 테마에만 사용한다. 미설치 서버도 같은 Matplotlib 설정으로 동작한다.
+        # Use seaborn only for the theme; retain equivalent Matplotlib settings when unavailable.
         try:
             import seaborn as sns
         except ImportError:
@@ -338,7 +339,7 @@ def plot_figure2(payload, outdir, synthetic=False, font_family="Arial"):
                     point = np.asarray(point, dtype=float)
                     lower = np.asarray(lower, dtype=float)
                     upper = np.asarray(upper, dtype=float)
-                    # NaN 위치에서 선·band가 끊기므로 결측 POD를 보간하지 않는다.
+                    # NaN breaks lines and bands; do not interpolate missing PODs.
                     ax.fill_between(pods, lower, upper, color=COLORS[model], alpha=0.09,
                                     linewidth=0, interpolate=False, zorder=2)
                     ax.plot(pods, point, color=COLORS[model], linewidth=1.2,
@@ -416,7 +417,7 @@ def resolve_font(font_file=None):
 def run(args):
     import tempfile
     import os
-    # 출력 전용 모드에서는 Matplotlib도 불러오지 않는다.
+    # Aggregate-printing mode does not import Matplotlib.
     if not args.print_aggregates:
         try:
             import matplotlib
@@ -436,7 +437,7 @@ def run(args):
     targets={ext:destination/f'Figure2_POD_performance.{ext}' for ext in ('pdf','svg','png')}
     need(args.overwrite or not any(p.exists() for p in targets.values()),'FIGURE_EXISTS_USE_OVERWRITE')
     destination.mkdir(parents=True,exist_ok=True)
-    # 세 파일이 모두 작성된 뒤 명시된 그림 파일만 반영한다.
+    # Publish only the named figure files after all three formats have been written.
     with tempfile.TemporaryDirectory(prefix='.figure2_',dir=destination) as temp:
         files=plot_figure2(payload,Path(temp),font_family=font_family)
         for ext,path in files.items():
@@ -447,12 +448,12 @@ def run(args):
     for ext,path in targets.items():print('[figure2] '+ext+'='+str(path))
 
 def main(argv=None):
-    parser=argparse.ArgumentParser(description='기존 Stage3 Test 집계로 Figure 2 작성 — 연구자 실행 전용')
+    parser=argparse.ArgumentParser(description='Create Figure 2 from completed Stage 3 test aggregates; researcher-run only')
     parser.add_argument('--report',type=Path,default=Path(DEFAULT_REPORT))
     parser.add_argument('--output-dir',type=Path,default=Path(DEFAULT_OUTPUT))
-    parser.add_argument('--font-file',type=Path,help='Arial 등 명시적 글꼴 파일. 생략 시 Arial 우선, 없으면 가용 대체 글꼴 이름 출력')
-    parser.add_argument('--overwrite',action='store_true',help='동일 이름의 Figure 2 그림 3개만 교체')
-    parser.add_argument('--print-aggregates',action='store_true',help='집계만 터미널에 출력하고 파일은 만들지 않음')
+    parser.add_argument('--font-file',type=Path,help='Explicit font file, such as Arial. Otherwise prefer Arial and report the available fallback.')
+    parser.add_argument('--overwrite',action='store_true',help='Replace only the three Figure 2 files with the same names')
+    parser.add_argument('--print-aggregates',action='store_true',help='Print aggregates to the terminal without creating files')
     args=parser.parse_args(argv)
     try:
         run(args)

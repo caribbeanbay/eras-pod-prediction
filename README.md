@@ -6,7 +6,7 @@ Analysis source code for predicting enhanced recovery after surgery (ERAS) failu
 
 Repository: [caribbeanbay/eras-pod-prediction](https://github.com/caribbeanbay/eras-pod-prediction). Only authorized GitHub accounts can access this private repository. Adding a license does not change repository visibility or automatically grant repository access.
 
-This documentation and navigation update does not modify the model, preprocessing, or evaluation source code, configurations, existing models, predictions, or manuscript. No patient-data processing, training, inference, or real-data validation was performed for this update.
+The current cleanup groups Figure 1-5 generators in `src/figures/` and translates example/tool/plotting explanations into English. It preserves the model, preprocessing, and evaluation source files and configurations. Existing models, predictions, and the manuscript are untouched. No patient-data processing, training, inference, or real-data validation was performed for this update.
 
 ## Repository guide
 
@@ -27,7 +27,7 @@ python -B tools/run_workflow.py --help
 
 Listing and top-level help do not import project modules or execute research workflows. To run a workflow, use `python tools/run_workflow.py WORKFLOW [original arguments]` from the repository root. The launcher delegates to the existing script without changing its defaults or the working directory. See the workflow guide for complete arguments. Real-data workflows are researcher-run operations.
 
-The original `src/` files and dated folder names are retained because source signatures and file-relative paths are used by checkpoint and input binding. The [source map](src/README.md) explains why older-looking modules remain dependencies; they are not interchangeable experimental runners.
+The non-figure research files and dated implementation folders are retained because source signatures and file-relative paths are used by checkpoint and input binding. Plotting entry points are grouped separately under [`src/figures/`](src/figures/README.md). The [source map](src/README.md) explains why older-looking modules remain dependencies; they are not interchangeable experimental runners.
 
 ## License and permitted use
 
@@ -90,7 +90,7 @@ Researchers run real-data workflows themselves within an authorized environment.
 | Frozen five-fold validation | `src/stage3_validation_20261017/run.py` |
 | Test evaluation with the same ensemble | `src/stage3_test_20261017/run.py` |
 | Clinical metrics | `src/stage3_clinical_metrics_20261022/run.py` |
-| Figures 1-5 | `src/p3_jamia_figure1.py` through `src/p3_jamia_figure5.py` |
+| Figures 1-5 | `src/figures/p3_jamia_figure1.py` through `src/figures/p3_jamia_figure5.py` |
 | XAI | `src/stage3_xai_20261026/run.py` |
 
 Test results must not be used to select models, fit preprocessing, select thresholds, or fit recalibration parameters. Figure 4 applies validation-selected Youden thresholds for each model and surgery-group/POD combination to the test cohort without reselection. Retraining with changed conditions constitutes a separate model version.
@@ -114,6 +114,7 @@ python -B tools/audit_source_only.py
 python -B tools/prepare_public_release.py
 python -B -m unittest discover -s tests -p 'test_release_manifest.py' -v
 python -B -m unittest discover -s tests -p 'test_workflow_launcher.py' -v
+python -B -m unittest discover -s tests -p 'test_figure_layout.py' -v
 python -B -m unittest discover -s tools -p 'test_print_environment.py' -v
 python -B tools/prepare_public_release.py --archive ../ERAS_public_code.zip
 ```

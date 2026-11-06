@@ -2,7 +2,7 @@
 
 This guide documents the existing research entry points. Start with the [repository README](../README.md) for package scope, licensing, and the synthetic example, and use the [source map](../src/README.md) to find implementation modules.
 
-The package contains the existing Stage 3 resumable training workflow, frozen five-fold temporal validation/test evaluation, clinical metrics, Figures 1-5, and supplementary XAI figures. During the original source-package preparation, seven personal-server absolute-path defaults were replaced with project-relative defaults. This organizational update leaves all existing `src/` and `configs/` files unchanged.
+The package contains the existing Stage 3 resumable training workflow, frozen five-fold temporal validation/test evaluation, clinical metrics, Figures 1-5, and supplementary XAI figures. During the original source-package preparation, seven personal-server absolute-path defaults were replaced with project-relative defaults. The current cleanup preserves all 50 non-figure Python sources and four TOML configurations. Five plotting entry points are grouped under `src/figures/`; file-relative root defaults are adjusted to keep the same project root.
 
 Patient data, databases, prepared inputs, cohort/fold/label files, trained weights, patient-level predictions, reports, logs, and notebooks are excluded. The package alone does not reproduce the manuscript results. Researchers execute all real-data processing, training, inference, performance evaluation, and result plotting within an authorized environment.
 
@@ -23,15 +23,15 @@ These two commands list source entry points without importing project modules, l
 | `validation` | `src/stage3_validation_20261017/run.py` |
 | `test` | `src/stage3_test_20261017/run.py` |
 | `metrics` | `src/stage3_clinical_metrics_20261022/run.py` |
-| `figure1` through `figure5` | `src/p3_jamia_figure1.py` through `src/p3_jamia_figure5.py` |
+| `figure1` through `figure5` | `src/figures/p3_jamia_figure1.py` through `src/figures/p3_jamia_figure5.py` |
 | `xai` | `src/stage3_xai_20261026/run.py` |
 
-The original direct commands remain valid. For example, `python tools/run_workflow.py test ARGS` delegates to `python src/stage3_test_20261017/run.py ARGS`; it does not implement a new test pipeline.
+Training, evaluation, metrics, and XAI direct commands remain valid. Direct figure commands now use `src/figures/p3_jamia_figureN.py`; launcher commands are unchanged. For example, `python tools/run_workflow.py test ARGS` delegates to `python src/stage3_test_20261017/run.py ARGS`; it does not implement a new test pipeline.
 
 ## Compatibility limits
 
 - Existing checkpoints bind source content, settings, inputs, and library versions. Earlier path-default edits in the source package or a different environment can fail those bindings. Do not overwrite the original research source folder or assume this package can directly resume every historical checkpoint.
-- Source filenames and contents contribute to checkpoint signatures; several scripts also derive roots from their own locations. Existing Python comments, filenames, dated directories, and configuration contents are preserved for this reason.
+- Source filenames and contents contribute to checkpoint signatures; several scripts also derive roots from their own locations. Comments, filenames, dated directories, and configuration contents in bound research files are preserved for this reason. Example/tool/figure explanations are translated separately; Korean input-schema keys are retained.
 - Integrity and binding guards remain in place. Do not disable hashes or cohort conditions to avoid errors.
 - Static import coverage is not a demonstration of GPU execution, real-data contracts, or historical prediction reproduction.
 - The entire raw-CDW acquisition, database construction, and initial Registry/POD preparation workflow is outside this package's scope. Some original modules are included because Stage 3 imports shared functions from them; their presence does not establish standalone reproducibility of every earlier experiment.
@@ -168,5 +168,5 @@ python -B tools/test_checkpoint_compatibility_synthetic.py
 - Preserve third-party notices. The own-code license and private repository URL are established; a public release, reviewer access, release tag, and any DOI remain separate actions.
 - Package only files in [SOURCE_MANIFEST.txt](../SOURCE_MANIFEST.txt). `.gitignore` is an additional safeguard, not a privacy guarantee. Do not archive or upload the entire research project.
 
-This organizational update comprises documentation and a source launcher with static/synthetic verification. It does not execute real-data workflows or establish historical checkpoint compatibility.
+This organizational update comprises documentation, English example/tool explanations, figure-generator grouping, and a source launcher with static/synthetic verification. It does not execute real-data workflows or establish historical checkpoint compatibility.
 

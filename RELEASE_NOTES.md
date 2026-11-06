@@ -2,6 +2,16 @@
 
 This file preserves dated source-packaging records. Statements about pending work in older entries describe the status at that time. See the current README and release policy for repository access and licensing.
 
+## 2026-11-06: Grouped figure scripts and English source explanations
+
+- Moved the five figure entry points from the `src/` root to `src/figures/`, and added a figure-directory guide. The `figure1` through `figure5` workflow names in `tools/run_workflow.py` remain unchanged. Direct figure-script commands now use the new directory.
+- Adjusted file-relative project-root discovery in Figures 3-5 for the extra directory level. The calculation, plotting, threshold, and input-selection logic was preserved.
+- Translated explanatory comments, docstrings, CLI help, and human-readable messages in the synthetic example, distribution tools, related synthetic tests, and figure scripts into English. Dependency-file comments were also translated; dependency constraints were preserved.
+- Preserved the bytes and locations of all 50 non-figure research Python sources and all four TOML configurations. Some comments in these source-signature-bound files remain in Korean, as do original schema keys. A larger package migration would require a separate compatibility review.
+- Updated the source allowlist, launcher paths, documentation links, and static layout tests. All 45 package tests and 24 tool tests passed using synthetic inputs or mocked execution. The source audit and 87-file allowlist check also passed.
+- No patient-data workflow, model loading, inference, research-metric calculation, or research-figure generation was performed. Historical checkpoint compatibility and performance reproduction were not evaluated by these tests.
+- The repository remains Private under PolyForm Noncommercial 1.0.0. Patient data and trained model weights are excluded.
+
 ## 2026-11-06: English documentation and workflow navigation
 
 - All nine Markdown documents in the source distribution now use English, including the source map.

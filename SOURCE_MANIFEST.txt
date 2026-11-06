@@ -19,6 +19,12 @@ examples/synthetic_walkthrough.py
 requirements-synthetic.txt
 requirements.in
 src/README.md
+src/figures/README.md
+src/figures/p3_jamia_figure1.py
+src/figures/p3_jamia_figure2.py
+src/figures/p3_jamia_figure3.py
+src/figures/p3_jamia_figure4.py
+src/figures/p3_jamia_figure5.py
 src/p0_aggregate_audit.py
 src/p0_episode.py
 src/p1_preflight.py
@@ -29,11 +35,6 @@ src/p2_finalize_nested_folds.py
 src/p2_v3_reconciliation.py
 src/p2_v3_reconciliation_audit.py
 src/p3_evaluate_locked_test_2026.py
-src/p3_jamia_figure1.py
-src/p3_jamia_figure2.py
-src/p3_jamia_figure3.py
-src/p3_jamia_figure4.py
-src/p3_jamia_figure5.py
 src/p3_newdb_preparation_v3_1.py
 src/p3_prepare_locked_test_2026.py
 src/p3_stage1_calibration_lock.py
@@ -75,6 +76,7 @@ src/stage3_xai_20261026/run.py
 src/stage3_xai_20261026/xai_compute.py
 src/stage3_xai_20261026/xai_source.py
 src/stage3_xai_20261026/xai_summary.py
+tests/test_figure_layout.py
 tests/test_release_manifest.py
 tests/test_synthetic_public_api.py
 tests/test_workflow_launcher.py
@@ -85,4 +87,3 @@ tools/print_environment.py
 tools/run_workflow.py
 tools/test_checkpoint_compatibility_synthetic.py
 tools/test_print_environment.py
-

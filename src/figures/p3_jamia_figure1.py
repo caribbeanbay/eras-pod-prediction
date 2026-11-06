@@ -1,7 +1,7 @@
-"""정적 연구 설계로만 Figure 1을 그린다. 데이터/모델/연구 결과를 읽지 않는다.
+"""Render Figure 1 from the fixed study design without reading data, models, or results.
 
-이 도식은 환자 결과 그래프가 아니다. 연구자가 확정한 구조, 기간, POD만
-포함하며, PDF에는 글꼴을 포함하고 SVG는 글꼴 대체를 막도록 윤곽선으로 저장한다.
+This schematic contains only the investigator-approved architecture, periods, and
+POD windows. PDF fonts are embedded; SVG text is outlined to avoid font substitution.
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def draw_framework(output_dir: Path, *, dpi: int = 400) -> list[Path]:
                     arrowprops={"arrowstyle": "-|>", "color": "black", "lw": .75,
                                 "mutation_scale": 8, "shrinkA": 0, "shrinkB": 0})
 
-    # A: 세 코호트의 시간적 순서만 나타낸다. 길이는 표본수를 뜻하지 않는다.
+    # A: Temporal order of the three cohorts; box width does not represent sample size.
     panel("A", "Temporal cohorts", .968)
     for x, title, period in [(.04, "Training", "2016–2023"),
                               (.37, "Temporal validation", "2024–2025"),
@@ -63,7 +63,7 @@ def draw_framework(output_dir: Path, *, dpi: int = 400) -> list[Path]:
     arrow([(.305, .894), (.362, .894)])
     arrow([(.635, .894), (.692, .894)])
 
-    # B: 개발의 세 단계. Stage 1은 수술 전 입력만 사용한다.
+    # B: Three development stages. Stage 1 uses preoperative inputs only.
     panel("B", "Staged model development", .805)
     for x, stage, body in [
         (.04, "Stage 1", "Preoperative structured data\nLogistic regression"),
@@ -74,7 +74,7 @@ def draw_framework(output_dir: Path, *, dpi: int = 400) -> list[Path]:
         text(x+.13, .742, stage, weight="bold")
         text(x+.13, .703, body, size=8.2)
 
-    # C: 두 독립 분기 → fold 내 logit 결합 → fold 확률의 동일 가중 평균.
+    # C: Independent branches, within-fold logit fusion, then equal-weight probability averaging.
     panel("C", "Stage 3 prediction at POD t", .623)
     box(.04, .502, .31, .078)
     text(.195, .555, "Structured GRU", weight="bold", color=blue)
@@ -97,7 +97,7 @@ def draw_framework(output_dir: Path, *, dpi: int = 400) -> list[Path]:
     text(.855, .361, "ERAS failure risk", size=9, weight="bold")
     text(.04, .310, "Inputs recorded through prediction day t", size=8.2, ha="left")
 
-    # D: 축의 간격은 두 수술군에서 동일하다. 핵심 POD만 채운 표식으로 표시한다.
+    # D: Both surgical groups use the same axis spacing; fill only priority POD markers.
     panel("D", "Postoperative prediction windows", .256)
     text(.965, .219, "Filled markers: clinical review points", size=7.8, ha="right")
     x0, step = .30, .10
@@ -114,7 +114,7 @@ def draw_framework(output_dir: Path, *, dpi: int = 400) -> list[Path]:
                  weight="bold" if highlighted else "normal",
                  color="white" if highlighted else "black")
 
-    # 정적 개념도 렌더의 경계 검증: 글자의 잘림을 저장 전에 검출한다.
+    # Detect schematic text extending beyond the figure before saving.
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
     bounds = fig.bbox
@@ -136,12 +136,12 @@ def draw_framework(output_dir: Path, *, dpi: int = 400) -> list[Path]:
 
 
 def main():
-    parser=argparse.ArgumentParser(description="환자 자료를 읽지 않는 정적 ERAS 구조도 생성")
+    parser=argparse.ArgumentParser(description='Create a static ERAS framework diagram without reading patient data')
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/jamia_figures/figures_classic"))
     parser.add_argument("--dpi", type=int, default=400)
     args=parser.parse_args()
     if args.dpi < 150:
-        parser.error("--dpi는 150 이상이어야 합니다.")
+        parser.error('--dpi must be at least 150.')
     for path in draw_framework(args.output_dir, dpi=args.dpi):
         print("[figure1] output="+str(path))
     print("[figure1] status=SCHEMATIC_CREATED patient_data=NOT_READ results=NOT_READ")

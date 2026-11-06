@@ -1,4 +1,4 @@
-"""공개 파일 경계와 비덮어쓰기 검사. 임시 합성 소스만 사용한다."""
+"""Check release file boundaries and overwrite protection using temporary synthetic sources."""
 from pathlib import Path
 import sys
 import tempfile
@@ -43,7 +43,7 @@ class ReleaseManifestTests(unittest.TestCase):
             root = base / "source"
             root.mkdir()
             (root / "SOURCE_MANIFEST.txt").write_text("SOURCE_MANIFEST.txt\nREADME.md\n", encoding="utf-8")
-            (root / "README.md").write_text("# 합성 문서", encoding="utf-8")
+            (root / "README.md").write_text("# Synthetic UTF-8 document: α", encoding="utf-8")
             (root / "unlisted.txt").write_text("synthetic excluded", encoding="utf-8")
             payload = collect_sources(root)
             target = base / "source.zip"

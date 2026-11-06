@@ -1,15 +1,15 @@
-# Python >=3.11. 정적 import 의존성 목록이며, 실제 연구 환경의 버전 lock이 아닙니다.
-# 합성 예제만 실행할 때는 requirements-synthetic.txt만 설치합니다.
+# Python >=3.11. Static import dependencies, not a lock of the study environment.
+# Install requirements-synthetic.txt only when running the synthetic example.
 -r requirements-synthetic.txt
-# sparse_output 인자를 사용하는 기존 OneHotEncoder 코드의 API 하한입니다.
-# 이 하한만으로 전체 파이프라인/체크포인트 호환성이 검증되지는 않습니다.
+# API lower bound for the existing OneHotEncoder sparse_output argument.
+# This minimum does not establish full pipeline/checkpoint compatibility.
 scikit-learn>=1.2
-# GPU 실행 전 docs/ENVIRONMENT.md를 따라 원 연구의 PyTorch/CUDA 빌드를 확인합니다.
-# 해당 빌드를 먼저 설치하고, 기존 연구 환경을 임의 업그레이드하지 않습니다.
+# Before GPU execution, verify the original PyTorch/CUDA build in docs/ENVIRONMENT.md.
+# Install that build first; do not arbitrarily upgrade the research environment.
 torch
 transformers
 matplotlib
 seaborn
 lightgbm
-# ZoneInfo("Asia/Seoul")를 사용하는 연구 로더의 Windows 시간대 데이터입니다.
+# Windows timezone data for research loaders using ZoneInfo("Asia/Seoul").
 tzdata; sys_platform == "win32"

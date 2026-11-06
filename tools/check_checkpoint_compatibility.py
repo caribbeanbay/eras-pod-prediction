@@ -1,9 +1,10 @@
-"""연구자 실행 전용: 환자 입력을 열지 않는 5-fold 체크포인트 제한 검사.
+"""Researcher-run limited checks for five-fold checkpoints without patient inputs.
 
-연구 산출물 중 run.json과 15개 phase .pt만 읽는다. 추가로 현재 TOML,
-서명 대상 소스와 로컬 공개 BERT config를 읽는다. DB/CSV/fold 입력/보고서/
-complete.pt/환자별 예측은 읽지 않는다. 학습·forward·다운로드·저장은 없다.
-이 모듈의 import 자체는 표준 라이브러리 정의만 적재한다.
+Reads only run.json and the 15 phase .pt files among research artifacts, plus
+the current TOML, signed source files, and a local public BERT configuration.
+Does not read DBs, CSVs, fold inputs, reports, complete.pt, or patient-level predictions.
+Does not train, run a forward pass, download, or save artifacts.
+Importing this module loads standard-library definitions only.
 """
 from __future__ import annotations
 
@@ -42,7 +43,7 @@ class CheckError(ValueError):
 
 class SafeArgumentParser(argparse.ArgumentParser):
     def error(self, message):
-        # argparse의 기본 오류는 사용자가 넣은 경로/인수를 그대로 표시한다.
+        # Default argparse errors echo user-supplied paths and arguments.
         raise CheckError("ARGUMENT_INVALID")
 
 
@@ -52,7 +53,7 @@ def require(condition, code):
 
 
 def emit(section, status, *, fold=None, phase=None, count=None, code=None):
-    """임의 payload·오류·경로를 출력하지 않는 고정 스키마."""
+    """Emit a fixed schema without arbitrary payloads, errors, or paths."""
     sections = {"scope", "manifest", "current_config", "source_exact", "environment_exact",
                 "config_exact", "config_difference_kind", "safe_load", "phase_metadata",
                 "strict_model_load", "stored_model_schema", "phase_file_count", "summary",
@@ -77,7 +78,7 @@ def emit(section, status, *, fold=None, phase=None, count=None, code=None):
 
 
 def fixed_code(exc, fallback):
-    """자체 고정 코드만 전달한다. 외부 예외의 str/repr는 만들지 않는다."""
+    """Return fixed local codes only; do not format external exception text."""
     if type(exc) is CheckError and len(exc.args) == 1 and exc.args[0] in CODES:
         return exc.args[0]
     return fallback
@@ -85,7 +86,7 @@ def fixed_code(exc, fallback):
 
 @contextmanager
 def quiet_dependencies():
-    """라이브러리 경고/예외 원문이 stdout 또는 stderr로 유출되지 않게 한다."""
+    """Keep raw dependency warnings and exceptions out of stdout and stderr."""
     previous = logging.root.manager.disable
     logging.disable(logging.CRITICAL)
     try:
@@ -136,7 +137,7 @@ def compare_config(current, saved):
 
 
 def check_phase_metadata(payload, manifest, fold, phase):
-    """저장 메타데이터의 내부 정합성만 확인한다. 입력 digest는 재계산하지 않는다."""
+    """Check stored metadata consistency without recomputing input digests."""
     require(phase in PHASES and type(fold) is int and fold in range(5), "PHASE_INVALID")
     require(type(payload) is dict and payload.get("completed") is True, "PHASE_NOT_COMPLETE")
     binding = payload.get("binding")
@@ -183,7 +184,7 @@ def check_phase_metadata(payload, manifest, fold, phase):
 
 
 def verify_package_imports():
-    """원래 프로젝트의 같은 이름 모듈과 공개 초안 모듈이 섞이면 실패한다."""
+    """Reject imports that mix this package with same-named original project modules."""
     for name, module in tuple(sys.modules.items()):
         if name.startswith(PROJECT_PREFIXES):
             filename = getattr(module, "__file__", None)
@@ -193,7 +194,7 @@ def verify_package_imports():
 
 class Runtime:
     def __init__(self):
-        # 현재 프로세스에만 적용. 네트워크 fallback과 모델 cache 쓰기를 요구하지 않는다.
+        # Apply only to this process; require no network fallback or model-cache writes.
         os.environ["HF_HUB_OFFLINE"] = "1"
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
         os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
@@ -229,7 +230,7 @@ class Runtime:
         return found
 
     def source_signature(self):
-        # 기존 16개 소스의 순서·framing·인접/부모 검색 규칙을 그대로 재사용한다.
+        # Reuse the original order, framing, and sibling/parent lookup for 16 sources.
         return self.run_checkpoint.source_signature()
 
     def load_encoder_config(self, config):
@@ -246,14 +247,14 @@ class Runtime:
         if phase == "late_logistic":
             return self.models.LogisticFusion()
         require(self.encoder_config is not None, "ENCODER_CONFIG_UNAVAILABLE")
-        # 구조만 생성한다. from_pretrained 모델 가중치 로더는 호출하지 않는다.
+        # Build only the architecture; do not load pretrained model weights.
         bert = self.hf.AutoModel.from_config(deepcopy(self.encoder_config),
                     trust_remote_code=False, add_pooling_layer=False)
         return self.models.NursingOnlyTransformer(self.transformer.Stage3TransformerConfig(
             ablation="structured_nursing_transformer", **config["text_model"]), bert=bert)
 
     def safe_load(self, path):
-        # allowlist 추가, weights_only=False 및 예외 후 unsafe 재시도는 허용하지 않는다.
+        # Do not extend the allowlist, disable weights_only, or retry unsafe loading.
         return self.torch.load(path, map_location="cpu", weights_only=True)
 
     def strict_load(self, model, state, stored_schema=None):
@@ -272,7 +273,7 @@ class Runtime:
         model.eval()
         for parameter in model.parameters():
             parameter.requires_grad_(False)
-        # forward/추론은 하지 않는다.
+        # Do not run a forward pass or inference.
 
 
 def not_checked_sections():
@@ -286,7 +287,7 @@ def run(args, *, runtime_factory=Runtime):
     emit("scope", "STARTED")
     not_checked_sections()
     try:
-        # 연구 산출물은 run.json 하나와 아래 고정 phase명 15개만 읽는다.
+        # Read only run.json and the 15 fixed phase files among research artifacts.
         manifest = json.loads((Path(args.checkpoint_dir) / "run.json").read_text(encoding="utf-8"))
         validate_manifest(manifest)
     except Exception:
@@ -375,7 +376,7 @@ def run(args, *, runtime_factory=Runtime):
                 payload = model = state = None
                 gc.collect()
     emit("phase_file_count", "PASS" if checked == 15 else "FAIL", count=checked)
-    # 전체 호환 PASS가 아니다. 출처 불일치와 구조 검사 결과는 별도로 보고한다.
+    # This is not full compatibility approval; report provenance and structure separately.
     emit("summary", "INCOMPLETE" if failed or skipped else "LIMITED_CHECK_COMPLETE")
     return 2 if failed or skipped else 0
 
@@ -383,7 +384,7 @@ def run(args, *, runtime_factory=Runtime):
 def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    parser = SafeArgumentParser(description="연구자 실행용: 환자 입력 없이 체크포인트의 제한된 호환성 검사")
+    parser = SafeArgumentParser(description="Researcher-run limited checkpoint compatibility checks without patient inputs")
     parser.add_argument("--checkpoint-dir", required=True)
     parser.add_argument("--config", default=str(ROOT / "src/stage3_resumable_20261016/p3_stage3_fusion_resumable_v1.toml"))
     try:

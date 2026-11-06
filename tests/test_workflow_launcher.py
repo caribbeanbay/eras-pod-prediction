@@ -19,16 +19,23 @@ launcher = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(launcher)
 
 EXPECTED_WORKFLOWS = {
-    "train": "src/stage3_resumable_20261016/run.py",
-    "validation": "src/stage3_validation_20261017/run.py",
-    "test": "src/stage3_test_20261017/run.py",
-    "metrics": "src/stage3_clinical_metrics_20261022/run.py",
-    "xai": "src/stage3_xai_20261026/run.py",
+    "train": "src/training/resumable/run.py",
+    "validation": "src/validation/ensemble/run.py",
+    "test": "src/evaluation/temporal_test/run.py",
+    "metrics": "src/evaluation/clinical_metrics/run.py",
+    "xai": "src/explainability/run.py",
     "figure1": "src/figures/p3_jamia_figure1.py",
     "figure2": "src/figures/p3_jamia_figure2.py",
     "figure3": "src/figures/p3_jamia_figure3.py",
     "figure4": "src/figures/p3_jamia_figure4.py",
     "figure5": "src/figures/p3_jamia_figure5.py",
+}
+EXPECTED_LEGACY = {
+    "train": "src/stage3_resumable_20261016/run.py",
+    "validation": "src/stage3_validation_20261017/run.py",
+    "test": "src/stage3_test_20261017/run.py",
+    "metrics": "src/stage3_clinical_metrics_20261022/run.py",
+    "xai": "src/stage3_xai_20261026/run.py",
 }
 
 
@@ -39,6 +46,7 @@ class WorkflowLauncherTests(unittest.TestCase):
         self.enterContext(redirect_stdout(self.output))
         self.enterContext(redirect_stderr(self.errors))
         self.child = self.enterContext(patch.object(launcher.subprocess, "run", return_value=SimpleNamespace(returncode=0)))
+        self.prepare = self.enterContext(patch.object(launcher, "prepare_sources", return_value={"status": "LEGACY_SOURCE_READY"}))
         self.enterContext(patch.object(launcher.sys, "executable", "/synthetic/python"))
         self.enterContext(patch.object(launcher.sys, "dont_write_bytecode", False))
         # The launcher must not test the existence or metadata of any input or
@@ -50,10 +58,12 @@ class WorkflowLauncherTests(unittest.TestCase):
         command = ["/synthetic/python"]
         if bytecode:
             command.append("-B")
-        return command + [str(launcher.PACKAGE_ROOT / EXPECTED_WORKFLOWS[workflow]), *arguments]
+        entry = EXPECTED_LEGACY.get(workflow, EXPECTED_WORKFLOWS[workflow])
+        return command + [str(launcher.PACKAGE_ROOT / entry), *arguments]
 
     def test_entry_point_mapping_is_exact(self):
         self.assertEqual(launcher.WORKFLOWS, EXPECTED_WORKFLOWS)
+        self.assertEqual(launcher.LEGACY_ENTRYPOINTS, EXPECTED_LEGACY)
         self.child.assert_not_called()
 
     def test_no_arguments_prints_help_without_child(self):
@@ -74,6 +84,7 @@ class WorkflowLauncherTests(unittest.TestCase):
             self.assertIn(name, self.output.getvalue())
             self.assertIn(entry, self.output.getvalue())
         self.child.assert_not_called()
+        self.prepare.assert_not_called()
 
     def test_unknown_workflow_is_fixed_error_without_child(self):
         with self.assertRaises(SystemExit) as error:
@@ -94,8 +105,35 @@ class WorkflowLauncherTests(unittest.TestCase):
         for name in EXPECTED_WORKFLOWS:
             with self.subTest(workflow=name):
                 self.child.reset_mock()
+                self.prepare.reset_mock()
                 self.assertEqual(launcher.main([name]), 0)
                 self.child.assert_called_once_with(self.expected_command(name), shell=False, check=False)
+                self.prepare.assert_called_once_with()
+
+    def test_layout_conflict_blocks_research_execution(self):
+        self.prepare.side_effect = ValueError("synthetic-sensitive-path")
+        self.assertEqual(launcher.main(["train"]), 1)
+        self.child.assert_not_called()
+        self.assertIn("source layout", self.errors.getvalue())
+        self.assertNotIn("synthetic-sensitive-path", self.errors.getvalue())
+
+    def test_layout_io_error_blocks_research_execution(self):
+        self.prepare.side_effect = OSError("synthetic-sensitive-path")
+        self.assertEqual(launcher.main(["xai"]), 1)
+        self.child.assert_not_called()
+        self.assertNotIn("synthetic-sensitive-path", self.errors.getvalue())
+
+    def test_preparation_finishes_before_the_child_starts(self):
+        events = []
+        self.prepare.side_effect = lambda: events.append("source-only-prepare")
+        self.child.side_effect = lambda *args, **kwargs: (events.append("child") or SimpleNamespace(returncode=0))
+        self.assertEqual(launcher.main(["test"]), 0)
+        self.assertEqual(events, ["source-only-prepare", "child"])
+
+    def test_top_level_help_does_not_restore_sources(self):
+        with self.assertRaises(SystemExit):
+            launcher.main(["--help"])
+        self.prepare.assert_not_called()
 
     def test_arguments_preserve_order_values_and_literal_shell_characters(self):
         values = ["--root", "synthetic folder", "--flag=value", "literal;$value", "--output", "synthetic.json"]

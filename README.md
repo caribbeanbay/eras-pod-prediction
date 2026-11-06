@@ -6,7 +6,7 @@ Analysis source code for predicting enhanced recovery after surgery (ERAS) failu
 
 Repository: [caribbeanbay/eras-pod-prediction](https://github.com/caribbeanbay/eras-pod-prediction). Only authorized GitHub accounts can access this private repository. Adding a license does not change repository visibility or automatically grant repository access.
 
-The current cleanup groups Figure 1-5 generators in `src/figures/` and translates example/tool/plotting explanations into English. It preserves the model, preprocessing, and evaluation source files and configurations. Existing models, predictions, and the manuscript are untouched. No patient-data processing, training, inference, or real-data validation was performed for this update.
+Source files are grouped by training, validation, evaluation, explainability, preparation, common functions, and figures. The 50 non-figure research Python files and four TOML configurations preserve their previous bytes. A source-only preparation step restores the original execution paths without changing the original checkpoint guards. Existing models, predictions, and the manuscript are untouched. No patient-data processing, training, inference, or real-data validation was performed for this update.
 
 ## Repository guide
 
@@ -15,6 +15,7 @@ The current cleanup groups Figure 1-5 generators in `src/figures/` and translate
 | [Synthetic example](examples/README.md) | A data-free demonstration for new users |
 | [Workflow commands](docs/RESEARCH_WORKFLOW.md) | Training, validation, test, metrics, figures, and XAI |
 | [Source map](src/README.md) | Implementation files grouped by role, including reused Stage 1/2 dependencies |
+| [Source layout and compatibility](docs/SOURCE_LAYOUT.md) | Canonical folders, legacy source restoration, and safe upgrade instructions |
 | [Environment](docs/ENVIRONMENT.md) | Installation and historical-environment limitations |
 | [Release and model policy](docs/RELEASE_AND_MODEL_POLICY.md) | Private access, licensed code scope, and excluded material |
 
@@ -25,9 +26,9 @@ python -B tools/run_workflow.py --list
 python -B tools/run_workflow.py --help
 ```
 
-Listing and top-level help do not import project modules or execute research workflows. To run a workflow, use `python tools/run_workflow.py WORKFLOW [original arguments]` from the repository root. The launcher delegates to the existing script without changing its defaults or the working directory. See the workflow guide for complete arguments. Real-data workflows are researcher-run operations.
+Listing and top-level help do not read research artifacts, restore sources, or execute research workflows. To run a workflow, use `python tools/run_workflow.py WORKFLOW [original arguments]` from the repository root. The launcher first verifies and restores allowlisted source copies at their original paths, then delegates to the unchanged runner without changing its defaults or the working directory. See the workflow guide for complete arguments. Real-data workflows are researcher-run operations.
 
-The non-figure research files and dated implementation folders are retained because source signatures and file-relative paths are used by checkpoint and input binding. Plotting entry points are grouped separately under [`src/figures/`](src/figures/README.md). The [source map](src/README.md) explains why older-looking modules remain dependencies; they are not interchangeable experimental runners.
+The Git-tracked `src/` tree contains role-based folders. Legacy paths are generated locally from the same source bytes and are individually ignored by Git. They preserve file-relative roots, import names, and source-signature lookup. Conflicting files are never overwritten. Use a separate checkout rather than copying this package over the original research directory. Do not run canonical research scripts directly from their new folders; use the launcher or restore the legacy layout first. The synthetic example reads only three reviewed pure modules directly and needs no restoration.
 
 ## License and permitted use
 
@@ -84,14 +85,14 @@ Frozen configurations retain the original data-contract denominators and integri
 
 Researchers run real-data workflows themselves within an authorized environment. [Research workflow documentation](docs/RESEARCH_WORKFLOW.md) describes input contracts, commands, and limited checkpoint checks. Listing these entry points is not an instruction to repeat completed training.
 
-| Task | Entry point |
+| Task | Canonical source location (execute via launcher) |
 |---|---|
-| Stage 3 training and resumption | `src/stage3_resumable_20261016/run.py` |
-| Frozen five-fold validation | `src/stage3_validation_20261017/run.py` |
-| Test evaluation with the same ensemble | `src/stage3_test_20261017/run.py` |
-| Clinical metrics | `src/stage3_clinical_metrics_20261022/run.py` |
+| Stage 3 training and resumption | `src/training/resumable/run.py` |
+| Frozen five-fold validation | `src/validation/ensemble/run.py` |
+| Test evaluation with the same ensemble | `src/evaluation/temporal_test/run.py` |
+| Clinical metrics | `src/evaluation/clinical_metrics/run.py` |
 | Figures 1-5 | `src/figures/p3_jamia_figure1.py` through `src/figures/p3_jamia_figure5.py` |
-| XAI | `src/stage3_xai_20261026/run.py` |
+| XAI | `src/explainability/run.py` |
 
 Test results must not be used to select models, fit preprocessing, select thresholds, or fit recalibration parameters. Figure 4 applies validation-selected Youden thresholds for each model and surgery-group/POD combination to the test cohort without reselection. Retraining with changed conditions constitutes a separate model version.
 
@@ -112,14 +113,16 @@ Historical package versions, CUDA combinations, and CLI overrides must not be in
 ```bash
 python -B tools/audit_source_only.py
 python -B tools/prepare_public_release.py
+python -B tools/restore_legacy_layout.py --check-only
 python -B -m unittest discover -s tests -p 'test_release_manifest.py' -v
 python -B -m unittest discover -s tests -p 'test_workflow_launcher.py' -v
 python -B -m unittest discover -s tests -p 'test_figure_layout.py' -v
+python -B -m unittest discover -s tests -p 'test_legacy_layout.py' -v
 python -B -m unittest discover -s tools -p 'test_print_environment.py' -v
 python -B tools/prepare_public_release.py --archive ../ERAS_public_code.zip
 ```
 
-The launcher tests mock subprocess execution and never run a research workflow.
+The launcher tests mock source preparation and subprocess execution; layout tests use temporary synthetic source files. Neither runs a research workflow. `--check-only` verifies source bytes and reports whether legacy source copies are present; it does not load or certify any checkpoint. For the researcher's limited checkpoint check, first run `python -B tools/restore_legacy_layout.py`, then follow the workflow guide.
 
 The `public` names in existing packaging commands are historical tool names; they do not publish the repository or confer unrestricted reuse rights. Distribution remains subject to [LICENSE](LICENSE).
 

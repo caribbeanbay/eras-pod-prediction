@@ -15,23 +15,23 @@ python -B tools/run_workflow.py --list
 python -B tools/run_workflow.py --help
 ```
 
-These two commands list source entry points without importing project modules, loading models, or executing a workflow. Selecting a workflow runs its existing script with the same Python executable. The launcher does not change the working directory, inject a root/configuration value, or bypass any original integrity check. An explicit workflow command can perform real-data processing and must be run only by the researcher.
+These two commands list canonical source locations without importing project modules, restoring legacy files, loading models, or executing a workflow. Selecting a workflow first restores allowlisted, byte-identical source copies to the original paths and then runs the original script with the same Python executable. The launcher does not change the working directory, inject a root/configuration value, or bypass any original integrity check. An explicit workflow command can perform real-data processing and must be run only by the researcher.
 
-| Workflow | Existing implementation |
-|---|---|
-| `train` | `src/stage3_resumable_20261016/run.py` |
-| `validation` | `src/stage3_validation_20261017/run.py` |
-| `test` | `src/stage3_test_20261017/run.py` |
-| `metrics` | `src/stage3_clinical_metrics_20261022/run.py` |
-| `figure1` through `figure5` | `src/figures/p3_jamia_figure1.py` through `src/figures/p3_jamia_figure5.py` |
-| `xai` | `src/stage3_xai_20261026/run.py` |
+| Workflow | Canonical source | Restored execution path |
+|---|---|---|
+| `train` | `src/training/resumable/run.py` | `src/stage3_resumable_20261016/run.py` |
+| `validation` | `src/validation/ensemble/run.py` | `src/stage3_validation_20261017/run.py` |
+| `test` | `src/evaluation/temporal_test/run.py` | `src/stage3_test_20261017/run.py` |
+| `metrics` | `src/evaluation/clinical_metrics/run.py` | `src/stage3_clinical_metrics_20261022/run.py` |
+| `figure1` through `figure5` | `src/figures/p3_jamia_figureN.py` | Unchanged canonical figure path |
+| `xai` | `src/explainability/run.py` | `src/stage3_xai_20261026/run.py` |
 
-Training, evaluation, metrics, and XAI direct commands remain valid. Direct figure commands now use `src/figures/p3_jamia_figureN.py`; launcher commands are unchanged. For example, `python tools/run_workflow.py test ARGS` delegates to `python src/stage3_test_20261017/run.py ARGS`; it does not implement a new test pipeline.
+Legacy direct commands work after `python -B tools/restore_legacy_layout.py`. On a fresh clone those legacy files do not exist yet. Never execute the relocated training/validation/evaluation/XAI modules directly from their canonical folders: their unchanged relative-path assumptions require the restored layout. The launcher performs that preparation automatically. See [source layout](SOURCE_LAYOUT.md) for conflict handling and upgrades.
 
 ## Compatibility limits
 
 - Existing checkpoints bind source content, settings, inputs, and library versions. Earlier path-default edits in the source package or a different environment can fail those bindings. Do not overwrite the original research source folder or assume this package can directly resume every historical checkpoint.
-- Source filenames and contents contribute to checkpoint signatures; several scripts also derive roots from their own locations. Comments, filenames, dated directories, and configuration contents in bound research files are preserved for this reason. Example/tool/figure explanations are translated separately; Korean input-schema keys are retained.
+- Source filenames and contents contribute to checkpoint signatures; several scripts also derive roots from their own locations. The organized sources preserve their bytes, including bound comments and Korean schema keys. Restoration recreates the original filenames, dated directories, and configuration paths using ordinary copies, not symlinks. The original signature functions are unchanged.
 - Integrity and binding guards remain in place. Do not disable hashes or cohort conditions to avoid errors.
 - Static import coverage is not a demonstration of GPU execution, real-data contracts, or historical prediction reproduction.
 - The entire raw-CDW acquisition, database construction, and initial Registry/POD preparation workflow is outside this package's scope. Some original modules are included because Stage 3 imports shared functions from them; their presence does not establish standalone reproducibility of every earlier experiment.
@@ -58,7 +58,7 @@ python3.11 -B tools/audit_source_only.py
 
 ## Input and path contracts
 
-The training configuration is `src/stage3_resumable_20261016/p3_stage3_fusion_resumable_v1.toml`. It references `configs/p3_stage1_logistic_strict_v3_1.toml` and the existing nested-fold configuration. Test evaluation uses the outcome definition in `configs/p2_v3_1_derived_readmission.toml`. These paths describe required nonpublic input contracts, not bundled data.
+The canonical training configuration is `src/training/resumable/p3_stage3_fusion_resumable_v1.toml`; its unchanged bytes are restored to `src/stage3_resumable_20261016/p3_stage3_fusion_resumable_v1.toml` for execution. It references `configs/p3_stage1_logistic_strict_v3_1.toml` and the existing nested-fold configuration. Test evaluation uses the outcome definition in `configs/p2_v3_1_derived_readmission.toml`. These paths describe required nonpublic input contracts, not bundled data.
 
 The researcher must prepare and verify:
 
@@ -130,6 +130,7 @@ The optional `--include-text-review` creates an internal nursing-note review HTM
 Keep the source package separate from the original research folder. Do not overwrite existing `src/`, `outputs/`, or checkpoints. The researcher activates the original Python environment and supplies the checkpoint location explicitly; checkpoints must not be copied into the distribution folder.
 
 ```bash
+PYTHONDONTWRITEBYTECODE=1 python tools/restore_legacy_layout.py
 PYTHONDONTWRITEBYTECODE=1 python tools/check_checkpoint_compatibility.py --checkpoint-dir "/absolute/path/to/existing/checkpoints"
 ```
 
@@ -168,5 +169,5 @@ python -B tools/test_checkpoint_compatibility_synthetic.py
 - Preserve third-party notices. The own-code license and private repository URL are established; a public release, reviewer access, release tag, and any DOI remain separate actions.
 - Package only files in [SOURCE_MANIFEST.txt](../SOURCE_MANIFEST.txt). `.gitignore` is an additional safeguard, not a privacy guarantee. Do not archive or upload the entire research project.
 
-This organizational update comprises documentation, English example/tool explanations, figure-generator grouping, and a source launcher with static/synthetic verification. It does not execute real-data workflows or establish historical checkpoint compatibility.
+This organizational update comprises role-based source folders, a byte-preserving legacy source restorer, documentation, and a launcher with static/synthetic verification. It does not execute real-data workflows or establish historical checkpoint compatibility. Existing checkpoints and predictions are not rewritten.
 

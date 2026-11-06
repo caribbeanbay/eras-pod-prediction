@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "legacy_path": "src/p0_aggregate_audit.py",
+      "source_path": "src/common/p0_aggregate_audit.py",
+      "sha256": "dad70b82a73a000e47dc924a0cf56786730d0bca8b03fd68c5dd1671d443467e"
+    },
+    {
+      "legacy_path": "src/p0_episode.py",
+      "source_path": "src/common/p0_episode.py",
+      "sha256": "46a0573da422e2406df3ae7b107d5ee043bee545d2ce6d392c3bb4074eeced4f"
+    },
+    {
+      "legacy_path": "src/p1_preflight.py",
+      "source_path": "src/preparation/p1_preflight.py",
+      "sha256": "0d5e8b1183fb324814a372fdfd43b339487ef5514057127550c9dfcdab70f65e"
+    },
+    {
+      "legacy_path": "src/p1_preflight_audit.py",
+      "source_path": "src/preparation/p1_preflight_audit.py",
+      "sha256": "260ee94473c359181532b242775951b2c1010ef1db75eb319665c776c860ae99"
+    },
+    {
+      "legacy_path": "src/p1_schema_manifest.py",
+      "source_path": "src/preparation/p1_schema_manifest.py",
+      "sha256": "1fa19a3fad6b7447f3d31642e1ebc488095bdaaeebcf09bd51e4a90b640fe17f"
+    },
+    {
+      "legacy_path": "src/p2_finalize_canonical.py",
+      "source_path": "src/preparation/p2_finalize_canonical.py",
+      "sha256": "bcb69878ec2c814b7e03c21fe111bf4dce571912d8c8db01c1dcd945f7e8ab2f"
+    },
+    {
+      "legacy_path": "src/p2_finalize_nested_folds.py",
+      "source_path": "src/preparation/p2_finalize_nested_folds.py",
+      "sha256": "5e85d376101db4dd7ca096619f2be15e176998e61ea0af86d4a34f99a63a0d67"
+    },
+    {
+      "legacy_path": "src/p2_v3_reconciliation.py",
+      "source_path": "src/preparation/p2_v3_reconciliation.py",
+      "sha256": "2510f8ba2847b9cfa413404766b93cdf45e6813c2e7fa7b73ef1cd2f703e16ed"
+    },
+    {
+      "legacy_path": "src/p2_v3_reconciliation_audit.py",
+      "source_path": "src/preparation/p2_v3_reconciliation_audit.py",
+      "sha256": "03627d96dda1c9de8a8ee2f9ae27ed8200683233dd37fb0356a397db743c1a47"
+    },
+    {
+      "legacy_path": "src/p3_evaluate_locked_test_2026.py",
+      "source_path": "src/evaluation/p3_evaluate_locked_test_2026.py",
+      "sha256": "9884b29effd942426417b9ad14f98644aac113a2ee2a6da50c45ce5d65f34941"
+    },
+    {
+      "legacy_path": "src/p3_newdb_preparation_v3_1.py",
+      "source_path": "src/preparation/p3_newdb_preparation_v3_1.py",
+      "sha256": "5c6093135754cab2088be9b91d97e61fccb93e5d34466872b2fa363cbf7030b8"
+    },
+    {
+      "legacy_path": "src/p3_prepare_locked_test_2026.py",
+      "source_path": "src/preparation/p3_prepare_locked_test_2026.py",
+      "sha256": "8a56f028da3eb2a3a34f76c67c96f7af2262f53ad88621a5fe804303345caa4b"
+    },
+    {
+      "legacy_path": "src/p3_stage1_calibration_lock.py",
+      "source_path": "src/evaluation/p3_stage1_calibration_lock.py",
+      "sha256": "3e0c07ecd7bee4fadcb5624b5db354bf685db7ada6be6dcb542898bc074b5e1d"
+    },
+    {
+      "legacy_path": "src/p3_stage1_lightgbm_strict.py",
+      "source_path": "src/training/p3_stage1_lightgbm_strict.py",
+      "sha256": "d584b3d22bfd78a902b9880abea3b37ef1a7b62724e9130d8aa4fc6688a897a6"
+    },
+    {
+      "legacy_path": "src/p3_stage1_logistic_smoke.py",
+      "source_path": "src/training/p3_stage1_logistic_smoke.py",
+      "sha256": "7afad6969fe1bdf6cfc5daa39a580457e7922bc6b2fb8d38d0aa583315b48c79"
+    },
+    {
+      "legacy_path": "src/p3_stage1_logistic_strict.py",
+      "source_path": "src/training/p3_stage1_logistic_strict.py",
+      "sha256": "a019354b22c46330bc67cebba12d6543bd93434bfbb13439395beccb4b6fb954"
+    },
+    {
+      "legacy_path": "src/p3_stage1_temporal_validation_v2.py",
+      "source_path": "src/validation/p3_stage1_temporal_validation_v2.py",
+      "sha256": "065c9dd34dfddab3e9c237c94009970bbe5d0b9c92b832214584d79685769736"
+    },
+    {
+      "legacy_path": "src/p3_stage2_feature_contract_v3_1.py",
+      "source_path": "src/common/p3_stage2_feature_contract_v3_1.py",
+      "sha256": "40f70675da0b2fc0b49f2baabe6aca8d40e1c8464c8f541b26f68480806ad1b4"
+    },
+    {
+      "legacy_path": "src/p3_stage2_structured_dynamic_development_v3_1.py",
+      "source_path": "src/training/p3_stage2_structured_dynamic_development_v3_1.py",
+      "sha256": "30782d54a5fa9f29cb2f1cd5cde0f64ad1537cc352c78b1a444cde391ed3d9b6"
+    },
+    {
+      "legacy_path": "src/p3_stage2_structured_dynamic_temporal_validation_v3_1.py",
+      "source_path": "src/validation/p3_stage2_structured_dynamic_temporal_validation_v3_1.py",
+      "sha256": "397d99a6c1381b51826168b373377591e865408fbb4838ef08ae39b40c8d46ee"
+    },
+    {
+      "legacy_path": "src/p3_stage3_existing_train_source.py",
+      "source_path": "src/preparation/p3_stage3_existing_train_source.py",
+      "sha256": "c353ab3370de637ab55063abde5f47335ffbccc92349cbcda4a7ebca51001ebd"
+    },
+    {
+      "legacy_path": "src/p3_stage3_fusion_models.py",
+      "source_path": "src/common/p3_stage3_fusion_models.py",
+      "sha256": "ad4b00903f26d3b1acc7fa0f7490277a87c22e86eb7bfc0c3141e874233ea7e2"
+    },
+    {
+      "legacy_path": "src/p3_stage3_gru_klue_development.py",
+      "source_path": "src/preparation/p3_stage3_gru_klue_development.py",
+      "sha256": "44e14e70901e2aab9ec9fc6b41ca0ff5a9d7915104e19d599f9b28c606ddf11e"
+    },
+    {
+      "legacy_path": "src/p3_stage3_gru_klue_model.py",
+      "source_path": "src/common/p3_stage3_gru_klue_model.py",
+      "sha256": "edf75fd769f3ec220eac95ac22429df02e1fcffcae1c281522e9dbac55a05e7a"
+    },
+    {
+      "legacy_path": "src/p3_stage3_nursing_note_source.py",
+      "source_path": "src/preparation/p3_stage3_nursing_note_source.py",
+      "sha256": "804c2402989acf6ed4afd623b4b8d069c816c5047d5045a32a0cb9ff0f48d252"
+    },
+    {
+      "legacy_path": "src/p3_stage3_text_contract_v3_1.py",
+      "source_path": "src/common/p3_stage3_text_contract_v3_1.py",
+      "sha256": "87c20fb22196b9b2404411c4a0a92b4e9c7aa0de5e65a50e93ced691b90afd71"
+    },
+    {
+      "legacy_path": "src/p3_stage3_transformer_model.py",
+      "source_path": "src/common/p3_stage3_transformer_model.py",
+      "sha256": "fe7539f18e5b430f406c4e12df4951975fee667312d6827134d7358c69509e82"
+    },
+    {
+      "legacy_path": "src/stage3_clinical_metrics_20261022/clinical_metrics.py",
+      "source_path": "src/evaluation/clinical_metrics/clinical_metrics.py",
+      "sha256": "65528336dd58fc7c9e5869702b1e391465352d0838645d573a600c9ba85a2c71"
+    },
+    {
+      "legacy_path": "src/stage3_clinical_metrics_20261022/clinical_plots.py",
+      "source_path": "src/evaluation/clinical_metrics/clinical_plots.py",
+      "sha256": "d8dc1adca41533e57a3c950e521510d02ad540ab635e1a3eb4defae457786734"
+    },
+    {
+      "legacy_path": "src/stage3_clinical_metrics_20261022/clinical_source.py",
+      "source_path": "src/evaluation/clinical_metrics/clinical_source.py",
+      "sha256": "84e359437ea717762878297ad35bc515f6863c086e520624a4e5fe609732e6bd"
+    },
+    {
+      "legacy_path": "src/stage3_clinical_metrics_20261022/run.py",
+      "source_path": "src/evaluation/clinical_metrics/run.py",
+      "sha256": "e5fe69c191689ba023dffa751786ebad231349b3cb317a4542a5d7dd3ae4cd13"
+    },
+    {
+      "legacy_path": "src/stage3_resumable_20261016/p3_stage3_fusion_experiments.py",
+      "source_path": "src/training/resumable/p3_stage3_fusion_experiments.py",
+      "sha256": "ef995a3414facb4dfa269cbf3bc58b9b9fb17e889aede9dcbf5b1084540694fb"
+    },
+    {
+      "legacy_path": "src/stage3_resumable_20261016/p3_stage3_fusion_resumable_v1.toml",
+      "source_path": "src/training/resumable/p3_stage3_fusion_resumable_v1.toml",
+      "sha256": "967495b1547a4bd6fb56c85fe8232812c10e0133a04c3af30ca39d315cd40b36"
+    },
+    {
+      "legacy_path": "src/stage3_resumable_20261016/p3_stage3_fusion_training.py",
+      "source_path": "src/training/resumable/p3_stage3_fusion_training.py",
+      "sha256": "f55118ef42cfeac98d4798e541c07763a246138590387ea56bd36798bd1955d1"
+    },
+    {
+      "legacy_path": "src/stage3_resumable_20261016/p3_stage3_gru_klue_training.py",
+      "source_path": "src/training/resumable/p3_stage3_gru_klue_training.py",
+      "sha256": "83476b12ca8b144ac63a83232e251e12199d233a919412959d00cf5b61db7e7e"
+    },
+    {
+      "legacy_path": "src/stage3_resumable_20261016/p3_stage3_pod_text.py",
+      "source_path": "src/training/resumable/p3_stage3_pod_text.py",
+      "sha256": "e2f20c9dfadb6f9cb13dde06271847134377336ff44a98e346759877c9a9c28e"
+    },
+    {
+      "legacy_path": "src/stage3_resumable_20261016/p3_stage3_run_checkpoint.py",
+      "source_path": "src/training/resumable/p3_stage3_run_checkpoint.py",
+      "sha256": "633fba788b5947cb462c6c3ade12ade4cbce99aa333fab76a16a4fe554d5e795"
+    },
+    {
+      "legacy_path": "src/stage3_resumable_20261016/p3_stage3_training_checkpoint.py",
+      "source_path": "src/training/resumable/p3_stage3_training_checkpoint.py",
+      "sha256": "89792bc83ddc8c73ff6653cd1f30944a548bc7da3f6e8648dbb5aa86754b72b0"
+    },
+    {
+      "legacy_path": "src/stage3_resumable_20261016/p3_stage3_transformer_development.py",
+      "source_path": "src/training/resumable/p3_stage3_transformer_development.py",
+      "sha256": "a00adb46649e1ad220639ad5ae9ffbf022877b8cff753b408cba69daed08c1da"
+    },
+    {
+      "legacy_path": "src/stage3_resumable_20261016/run.py",
+      "source_path": "src/training/resumable/run.py",
+      "sha256": "24701ead5aa682c2a5bc7755a860704076ca96177ac855920a019311b4442ef1"
+    },
+    {
+      "legacy_path": "src/stage3_test_20261017/p3_stage3_test_ensemble.py",
+      "source_path": "src/evaluation/temporal_test/p3_stage3_test_ensemble.py",
+      "sha256": "089614513bc14f80ea2f2f0c149ab909a92ff3cc0349418ec6c118a56c2ddc10"
+    },
+    {
+      "legacy_path": "src/stage3_test_20261017/p3_stage3_test_source.py",
+      "source_path": "src/evaluation/temporal_test/p3_stage3_test_source.py",
+      "sha256": "95f4b46190eb21119927acd8d842d7073286f2df1cc01bdb02fbeeaf6cb9822e"
+    },
+    {
+      "legacy_path": "src/stage3_test_20261017/run.py",
+      "source_path": "src/evaluation/temporal_test/run.py",
+      "sha256": "40a780cea40f41cc017407d4880e0d7685e8b813d1ee546d5bc2139dda86692d"
+    },
+    {
+      "legacy_path": "src/stage3_validation_20261017/p3_stage3_validate_ensemble.py",
+      "source_path": "src/validation/ensemble/p3_stage3_validate_ensemble.py",
+      "sha256": "8c8465bf95a70736c345b1ad268c3bd5e086d173841337b49b4562bac655baec"
+    },
+    {
+      "legacy_path": "src/stage3_validation_20261017/p3_stage3_validation_metrics.py",
+      "source_path": "src/validation/ensemble/p3_stage3_validation_metrics.py",
+      "sha256": "3ed64d3fde1ec73e3329343ea3920c1c58e32dbb02649cb46106bc5791606e6e"
+    },
+    {
+      "legacy_path": "src/stage3_validation_20261017/p3_stage3_validation_source.py",
+      "source_path": "src/validation/ensemble/p3_stage3_validation_source.py",
+      "sha256": "2c6297e65a4646bf09da63d27438d6f5588b51c51260478c7bdaaed45f7b448b"
+    },
+    {
+      "legacy_path": "src/stage3_validation_20261017/run.py",
+      "source_path": "src/validation/ensemble/run.py",
+      "sha256": "4b5676a08f3a0970d78d1959895a744b6138944cb68cd2418ac883250f50c70b"
+    },
+    {
+      "legacy_path": "src/stage3_xai_20261026/run.py",
+      "source_path": "src/explainability/run.py",
+      "sha256": "e3d6edabaa46b506d91df2a61e3baee873740121d7a2fc3a98907ad6d340fb0d"
+    },
+    {
+      "legacy_path": "src/stage3_xai_20261026/xai_compute.py",
+      "source_path": "src/explainability/xai_compute.py",
+      "sha256": "5c4656293a42e179dd32de4ff9bc723232ecf18d052d087ebd3351f8f58683ef"
+    },
+    {
+      "legacy_path": "src/stage3_xai_20261026/xai_source.py",
+      "source_path": "src/explainability/xai_source.py",
+      "sha256": "d0e2411b6b04ded9f0ad84510ab1bdaf2941c9046396c69a666d877831ffb26b"
+    },
+    {
+      "legacy_path": "src/stage3_xai_20261026/xai_summary.py",
+      "source_path": "src/explainability/xai_summary.py",
+      "sha256": "84fe4e73fcfec48635cfdcdd60ed2ceec8510ea77faefea1c5406322351f8032"
+    }
+  ]
+}

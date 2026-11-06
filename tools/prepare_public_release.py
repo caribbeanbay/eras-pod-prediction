@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import ast
 import hashlib
+import json
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -49,7 +50,8 @@ def validate_name(name: str) -> None:
     if len(path.parts) == 1:
         if name not in ROOT_FILES:
             raise ReleaseError("UNAPPROVED_ROOT_FILE")
-    elif path.parts[0] not in CODE_DIRS or path.suffix not in SUFFIXES:
+    elif path.parts[0] not in CODE_DIRS or (path.suffix not in SUFFIXES
+            and name != "tools/legacy_source_layout.json"):
         raise ReleaseError("UNAPPROVED_FILE_TYPE")
 
 
@@ -101,6 +103,8 @@ def collect_sources(root: Path) -> dict[str, bytes]:
             compile(tree, name, "exec")  # Do not execute.
         elif name.endswith(".toml"):
             tomllib.loads(text)
+        elif name == "tools/legacy_source_layout.json":
+            json.loads(text)
         payload[name] = content
     return payload
 

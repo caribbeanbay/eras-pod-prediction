@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import sys
 import tomllib
+from prepare_public_release import collect_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE_PATTERNS = {
@@ -38,14 +39,15 @@ def module_references(tree):
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    py_files = sorted((ROOT / "src").rglob("*.py"))
-    toml_files = sorted((ROOT / "configs").glob("*.toml"))
-    toml_files += sorted((ROOT / "src").rglob("*.toml"))
+    # Ignore generated legacy copies: inspect only distributed, allowlisted code.
+    payload = collect_sources(ROOT)
+    py_files = [ROOT / name for name in payload if name.startswith("src/") and name.endswith(".py")]
+    toml_files = [ROOT / name for name in payload if name.startswith(("src/", "configs/")) and name.endswith(".toml")]
     available = {path.stem for path in py_files}
     missing, dependencies, findings = {}, set(), []
     for path in py_files + toml_files:
         relative = path.relative_to(ROOT).as_posix()
-        source = path.read_text(encoding="utf-8-sig")
+        source = payload[relative].decode("utf-8-sig")
         for name, pattern in PRIVATE_PATTERNS.items():
             for match in pattern.finditer(source):
                 findings.append((relative, source.count("\n", 0, match.start()) + 1, name))

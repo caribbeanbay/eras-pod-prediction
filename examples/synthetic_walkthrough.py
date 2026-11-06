@@ -17,8 +17,8 @@ import pandas as pd
 # These three modules were statically reviewed and do not read data on import.
 # Research runners, real-data loaders, and model modules are not imported.
 SOURCE = Path(__file__).resolve().parents[1] / "src"
-for directory in (SOURCE, SOURCE / "stage3_validation_20261017",
-                  SOURCE / "stage3_clinical_metrics_20261022"):
+for directory in (SOURCE / "common", SOURCE / "validation" / "ensemble",
+                  SOURCE / "evaluation" / "clinical_metrics"):
     sys.path.insert(0, str(directory))
 
 from p0_episode import add_episode_identity, link_events_to_episodes

@@ -2,6 +2,17 @@
 
 This file preserves dated source-packaging records. Statements about pending work in older entries describe the status at that time. See the current README and release policy for repository access and licensing.
 
+## 2026-11-06: Role-based research sources with a legacy execution layout
+
+- Moved 50 research Python files into `training/`, `validation/`, `evaluation/`, `explainability/`, `preparation/`, and `common/` below `src/`. The five figure generators remain in `src/figures/`. The training TOML moved with its runner; three other TOML configurations remain under `configs/`.
+- Preserved every relocated source byte and all four configuration contents. Original checkpoint signatures, model classes, preprocessing/evaluation logic, and settings were not rewritten.
+- Added `tools/legacy_source_layout.json` and `tools/restore_legacy_layout.py`. The helper validates the 51 moved Python/TOML files and restores identical ordinary source copies to their historical paths. It retains identical files, rejects conflicts before normal writes, and never overwrites a destination. Generated legacy copies are individually ignored by Git and excluded from packaging.
+- The existing workflow launcher automatically prepares that source layout before researcher execution. Workflow names, forwarded arguments, Python executable, and working directory remain unchanged. Canonical browsing paths must not replace legacy paths in direct research commands. The limited checkpoint checker requires an explicit source-restoration step first.
+- Updated role guides, source-only packaging, the synthetic example's pure-function import paths, and launcher checks. The static audit uses the package allowlist rather than traversing generated legacy copies.
+- All 78 package/layout/launcher tests and 24 tool tests passed locally: 102 synthetic or source-only checks in total. These include temporary dummy-source signature/path checks, byte preservation, no-overwrite conflicts, mocked child execution, and the actual standard-library helper in a synthetic checkout. Source syntax/dependency checks and the 98-file allowlist check also passed.
+- No actual checkpoint, patient input, prediction, or research output was read or changed. These tests establish the layout mechanism, not historical runtime compatibility or prediction equivalence. Existing environment and input-binding checks still apply.
+- Repository visibility remains Private, with PolyForm Noncommercial 1.0.0 unchanged.
+
 ## 2026-11-06: Grouped figure scripts and English source explanations
 
 - Moved the five figure entry points from the `src/` root to `src/figures/`, and added a figure-directory guide. The `figure1` through `figure5` workflow names in `tools/run_workflow.py` remain unchanged. Direct figure-script commands now use the new directory.

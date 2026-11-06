@@ -4,6 +4,6 @@
 *.md text eol=lf
 *.txt text eol=lf
 *.in text eol=lf
-# 기존 연구 소스·설정의 바이트 기반 결속을 위해 개행을 변환하지 않는다.
+# Preserve exact research-source/configuration bytes used by integrity bindings.
 src/** -text
 configs/** -text

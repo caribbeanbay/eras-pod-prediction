@@ -6,6 +6,7 @@ and TOML configurations under src/ and configs/, not databases, models, results,
 from __future__ import annotations
 
 import ast
+import json
 from pathlib import Path
 import re
 import sys
@@ -44,6 +45,18 @@ def main():
     py_files = [ROOT / name for name in payload if name.startswith("src/") and name.endswith(".py")]
     toml_files = [ROOT / name for name in payload if name.startswith(("src/", "configs/")) and name.endswith(".toml")]
     available = {path.stem for path in py_files}
+    # Imports can also refer to namespaces in the restored source layout.
+    for source in py_files:
+        parts = source.relative_to(ROOT).parts
+        if len(parts) > 2:
+            available.add(parts[1])
+    layout = json.loads(payload["tools/legacy_source_layout.json"])
+    for entry in layout["files"]:
+        parts = Path(entry["legacy_path"]).parts
+        if len(parts) > 2 and entry["source_path"] in payload:
+            available.add(parts[1])
+    if "src/stage3_multirecord_v1_20261120/c_only/inputs.py" in payload:
+        available.add("c_only")
     missing, dependencies, findings = {}, set(), []
     for path in py_files + toml_files:
         relative = path.relative_to(ROOT).as_posix()

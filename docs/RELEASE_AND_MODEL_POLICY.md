@@ -4,7 +4,7 @@ This document describes the release scope agreed with the researcher. It does no
 
 ## Source-code scope
 
-The package includes existing Stage 3 training code, five-fold ensemble evaluation, additional clinical metrics, Figure 1-5 and XAI code, and the required shared modules. Its scope matches the README. It does not include the complete clinical data warehouse (CDW) acquisition/database-construction pipeline or every historical experiment.
+See [the note-scope guide](NOTE_SCOPE.md) for the paired comparison, frozen EXAONE branch, calibration and isolated plotting examples. The package also includes existing Stage 3 training code, five-fold ensemble evaluation, additional clinical metrics, Figure 1-5 and XAI code, and the required shared modules. Its scope matches the README. It does not include the complete clinical data warehouse (CDW) acquisition/database-construction pipeline or every historical experiment.
 
 Patient databases, nursing records, prepared inputs, patient-level cohort/fold/label assignments, stored predictions, checkpoints, actual execution logs, notebook outputs, and connection credentials are excluded. Examples are generated entirely in code; they are not taken from or adapted from real patients. Actual aggregate tables and figures are also not copied into this source package.
 

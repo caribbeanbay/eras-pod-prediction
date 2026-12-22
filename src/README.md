@@ -1,5 +1,7 @@
 # Source map
 
+See the [note-scope comparison](../docs/NOTE_SCOPE.md) for the physician-note comparator, secondary encoder and current figures. The list below describes the earlier workflows.
+
 The tracked source files are grouped by function. All 50 non-figure Python research files and the moved training TOML retain their prior bytes; the three TOML files under `configs/` also remain unchanged. Figure generators stay together in `figures/`.
 
 | Directory | Python files | Purpose |

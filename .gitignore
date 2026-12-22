@@ -108,3 +108,9 @@ __pycache__/
 /src/stage3_xai_20261026/xai_compute.py
 /src/stage3_xai_20261026/xai_source.py
 /src/stage3_xai_20261026/xai_summary.py
+
+# Synthetic rendering destinations and additional image formats
+/demo-*/
+*.tif
+*.tiff
+*.eps

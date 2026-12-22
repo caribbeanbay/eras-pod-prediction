@@ -1,5 +1,7 @@
 # Manuscript figures
 
+See the [note-scope comparison](note_scope/README.md) for the physician-note comparator, secondary encoder and current figures. The list below describes the earlier workflows.
+
 This folder groups the five figure entry points. Other modules are browsed in role-based folders and executed through the byte-identical legacy source layout described in [the compatibility guide](../../docs/SOURCE_LAYOUT.md).
 
 | Figure | Source | Purpose |

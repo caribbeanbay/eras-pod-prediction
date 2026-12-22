@@ -1,5 +1,7 @@
 # Research workflow
 
+See the [note-scope comparison](NOTE_SCOPE.md) for the physician-note comparator, secondary encoder and current figures. The list below describes the earlier workflows.
+
 This guide documents the existing research entry points. Start with the [repository README](../README.md) for package scope, licensing, and the synthetic example, and use the [source map](../src/README.md) to find implementation modules.
 
 The package contains the existing Stage 3 resumable training workflow, frozen five-fold temporal validation/test evaluation, clinical metrics, Figures 1-5, and supplementary XAI figures. During the original source-package preparation, seven personal-server absolute-path defaults were replaced with project-relative defaults. The current cleanup preserves all 50 non-figure Python sources and four TOML configurations. Five plotting entry points are grouped under `src/figures/`; file-relative root defaults are adjusted to keep the same project root.

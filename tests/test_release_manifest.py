@@ -14,12 +14,12 @@ from prepare_public_release import ReleaseError, collect_sources, validate_name,
 class ReleaseManifestTests(unittest.TestCase):
     def test_rejects_data_and_escape_before_filesystem_lookup(self):
         for name in ("data/hidden.py", "src/data/hidden.py", "../outside.py",
-                     "/absolute.py", "src\\private.py", "src/model.pt", ".env", "src//a.py"):
+                     "/absolute.py", "src\\private.py", "src/model.pt", "src/arbitrary.sh", "tools/run.sh", ".env", "src//a.py"):
             with self.subTest(name=name), self.assertRaises(ReleaseError):
                 validate_name(name)
 
     def test_explicit_approved_source_names(self):
-        for name in ("README.md", "src/model.py", "configs/example.toml", "docs/README.md"):
+        for name in ("README.md", "src/model.py", "src/multirecord_compare/run.sh", "src/stage3_note_scope/launch.sh", "configs/example.toml", "docs/README.md"):
             validate_name(name)
 
     def test_archive_rejects_path_traversal_names_without_touching_output(self):

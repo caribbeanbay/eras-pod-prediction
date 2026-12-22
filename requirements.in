@@ -13,3 +13,8 @@ seaborn
 lightgbm
 # Windows timezone data for research loaders using ZoneInfo("Asia/Seoul").
 tzdata; sys_platform == "win32"
+# Additional direct imports in the note comparison and the plot renderers.
+scipy
+joblib
+huggingface-hub
+pillow

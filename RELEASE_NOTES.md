@@ -2,6 +2,13 @@
 
 This file preserves dated source-packaging records. Statements about pending work in older entries describe the status at that time. See the current README and release policy for repository access and licensing.
 
+## Paired note-scope analysis
+
+- Added the physician-only comparison, multi-record training, frozen EXAONE, fusion, paired inference, calibration and selected attribution modules. The original source-layout map remains unchanged.
+- Separated the design drawing and synthetic Figure 2–5 examples from private readers. The historical figure commands still refer to the original experiments.
+- Added CPU-only tests for paired differences, Holm families, suppression and the bound bootstrap/calibration functions. The source allowlist permits only the two shell entry points bound by the research code.
+- See [scope and limitations](docs/NOTE_SCOPE.md) before using the research scripts.
+
 ## 2026-11-06: Role-based research sources with a legacy execution layout
 
 - Moved 50 research Python files into `training/`, `validation/`, `evaluation/`, `explainability/`, `preparation/`, and `common/` below `src/`. The five figure generators remain in `src/figures/`. The training TOML moved with its runner; three other TOML configurations remain under `configs/`.

@@ -1,14 +1,18 @@
-# ERAS prediction by postoperative day
+# Day-specific ERAS prediction after gastrectomy
 
-Analysis source code for predicting enhanced recovery after surgery (ERAS) failure after gastrectomy for gastric cancer. The package includes a structured-data GRU, a nursing-note KLUE-BERT Transformer, late-logistic fusion, and equal-weight averaging of five fold-specific probability predictions.
+[**Note-scope comparison and source map**](docs/NOTE_SCOPE.md) · [Synthetic figures](src/figures/note_scope/README.md) · [Release policy](docs/RELEASE_AND_MODEL_POLICY.md)
 
-**Repository access: Private. License: PolyForm Noncommercial 1.0.0 (adopted November 6, 2026). Public release has not been performed.**
+This repository contains research code for assessing the added value of nursing notes in postoperative prediction after gastrectomy for gastric cancer. The paired comparison holds the structured GRU input fixed and contrasts five physician note types alone with the same types plus nursing documentation. KLUE-BERT is the primary encoder. Frozen EXAONE is a secondary analysis.
 
-Repository: [caribbeanbay/eras-pod-prediction](https://github.com/caribbeanbay/eras-pod-prediction). Only authorized GitHub accounts can access this private repository. Adding a license does not change repository visibility or automatically grant repository access.
+Start with [scope_inputs.py](src/stage3_note_scope/scope_inputs.py) for the comparator, [scope_models.py](src/stage3_note_scope/scope_models.py) for fitting and fusion, and [scope_metrics.py](src/stage3_note_scope/scope_metrics.py) for paired estimation. To try a CPU-only check with generated inputs, install the [minimal requirements](requirements-synthetic.txt) and run `python -I -B tests/test_note_scope_release.py -v`.
 
-Source files are grouped by training, validation, evaluation, explainability, preparation, common functions, and figures. The 50 non-figure research Python files and four TOML configurations preserve their previous bytes. A source-only preparation step restores the original execution paths without changing the original checkpoint guards. Existing models, predictions, and the manuscript are untouched. No patient-data processing, training, inference, or real-data validation was performed for this update.
+The [source manifest](SOURCE_MANIFEST.txt) lists the distributed files. No clinical records, study results or trained weights accompany this source release. The research runs require controlled inputs and study-specific provenance. The [license](LICENSE) is PolyForm Noncommercial 1.0.0.
 
-## Repository guide
+## Historical workflows
+
+The original code for structured models, nursing-only KLUE-BERT and late-logistic fusion remains available below. These commands refer to the earlier experiments. The note-scope analysis above has separate entry points.
+
+### Guide to the earlier package
 
 | Start here | Purpose |
 |---|---|

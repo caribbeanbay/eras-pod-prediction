@@ -24,6 +24,7 @@ ROOT_FILES = {
     "THIRD_PARTY_NOTICES.md", "LICENSE", "CITATION.cff",
 }
 CODE_DIRS = {"src", "configs", "tools", "examples", "tests", "docs"}
+LAUNCHERS = {"src/multirecord_compare/run.sh", "src/stage3_note_scope/launch.sh"}
 SUFFIXES = {".py", ".toml", ".md", ".txt", ".in", ".cff"}
 DENIED_PARTS = {
     "data", "outputs", "results", "models", "checkpoints", "logs",
@@ -51,7 +52,7 @@ def validate_name(name: str) -> None:
         if name not in ROOT_FILES:
             raise ReleaseError("UNAPPROVED_ROOT_FILE")
     elif path.parts[0] not in CODE_DIRS or (path.suffix not in SUFFIXES
-            and name != "tools/legacy_source_layout.json"):
+            and name not in LAUNCHERS and name != "tools/legacy_source_layout.json"):
         raise ReleaseError("UNAPPROVED_FILE_TYPE")
 
 

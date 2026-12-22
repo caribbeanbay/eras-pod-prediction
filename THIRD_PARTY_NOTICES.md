@@ -15,3 +15,7 @@ This repository does not bundle third-party library source code or pretrained we
 The code uses NumPy, pandas, scikit-learn, PyTorch, Transformers, Matplotlib, seaborn, and LightGBM, among other packages. See `requirements.in` for the dependency list and `docs/ENVIRONMENT.md` for the scope of environment verification. Consult each installed distribution or official repository for its complete license terms.
 
 Font files are not included. Users must provide fonts that they are entitled to use when configuring figure generation.
+
+## Frozen EXAONE encoder
+
+The secondary implementation targets [LGAI-EXAONE/EXAONE-4.0-32B-AWQ](https://huggingface.co/LGAI-EXAONE/EXAONE-4.0-32B-AWQ). The model identifier and pinned upstream revision are in the [encoder source](src/stage3_exaone_c/encoder_exaone.py). Obtain the model and its tokenizer separately under the provider's terms. The repository license covers project-authored code only. No pretrained parameters, tokenizers, font files or third-party model implementation are bundled.

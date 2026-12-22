@@ -1,10 +1,12 @@
-# Registering source code in Git
+# Public repository access and release history
 
-On November 5, 2026, 81 code and documentation files were initially registered on the `main` branch of [caribbeanbay/eras-pod-prediction](https://github.com/caribbeanbay/eras-pod-prediction). The initial source commit was `0707e59`. The [PolyForm Noncommercial License 1.0.0](../LICENSE) was added following the researcher's decision on November 6, 2026. The repository remains **Private**; no public-visibility change is performed.
+The [ERAS analysis repository](https://github.com/caribbeanbay/eras-pod-prediction) is **public**. Anyone can read the source on GitHub, download it, or clone it over HTTPS without signing in. Write access still requires authorization.
+
+On November 5, 2026, 81 code and documentation files were first committed to `main` while access was restricted. The initial source commit was `0707e59`. The [PolyForm Noncommercial License 1.0.0](../LICENSE) was added following the researcher's decision on November 6, 2026.
 
 The original research directory and its `.git` history were not copied. The committed contents of 59 existing source/configuration files were compared byte-for-byte against the source before packaging. This comparison concerned code only; it did not read research data or checkpoints.
 
-To obtain the registered repository, authenticate using a GitHub account with repository access and run the following commands. Do not overwrite the original research directory.
+To clone a fresh copy, run these commands in a directory separate from the original research workspace.
 
 ```bash
 git clone https://github.com/caribbeanbay/eras-pod-prediction.git
@@ -49,8 +51,8 @@ git push -u origin main
 
 ## 3. Release metadata
 
-- Project-authored code, documentation, and synthetic examples are covered by **PolyForm Noncommercial License 1.0.0**, as decided on November 6, 2026. Include `LICENSE` in the allowlist and distributed ZIP. Applying a license is separate from changing visibility from Private to Public. Do not describe code under noncommercial terms as OSI-approved open-source software.
-- Record the actual repository URL and release tag in the README and manuscript. Distinguish code versions from document versions such as manuscript ver1.1.
+- Project-authored code, documentation, and synthetic examples are covered by **PolyForm Noncommercial License 1.0.0**, as decided on November 6, 2026. Include `LICENSE` in the allowlist and distributed ZIP. Public access does not change the license terms. Do not describe code under noncommercial terms as OSI-approved open-source software.
+- Cite the public repository URL and identify the code version with a commit hash or an existing release tag. Manuscript version numbers are separate from code versions.
 - Record a DOI only after one has actually been issued.
 - Distinguish the historical research environment from the current environment. Include only verified, nonsecret package-version information in release documentation.
 
